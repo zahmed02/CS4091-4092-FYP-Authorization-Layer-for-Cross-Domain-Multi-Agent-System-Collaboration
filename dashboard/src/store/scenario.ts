@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { api, describeError } from '../api/client'
-import type { Pace, RunStatus, ScenarioEvent, ScenarioName, ScenarioRun } from '../api/types'
+import { isLiveOpen } from '../live/store'
+import type { LiveMessage, LiveRunState } from '../live/types'
+import type { Pace, RunStatus, RunSummary, ScenarioEvent, ScenarioName, ScenarioRun } from '../api/types'
 
 type UiStatus = 'idle' | 'starting' | RunStatus
 
@@ -36,11 +38,35 @@ interface ScenarioState {
   playReplay: (runId: string) => Promise<void>
   setReplaySpeed: (speed: number) => void
   toggleReplay: () => void
+  /** On (re)connect with nothing on screen, pick up a run already in progress. */
+  adoptActive: () => Promise<void>
+  /** Fetch any events this view has not seen yet (after a reconnect or a gap). */
+  syncRun: () => Promise<void>
+  /** Apply a scenario message pushed over the live socket. */
+  applyLive: (msg: LiveMessage) => void
 }
 
 let generation = 0
 let replayTimer: ReturnType<typeof setInterval> | null = null
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const lastSeq = (events: ScenarioEvent[]) => (events.length ? events[events.length - 1].seq : -1)
+let syncing: Promise<void> | null = null
+
+function stateFields(st: LiveRunState) {
+  return { status: st.status, exitCode: st.exit_code, error: st.error, waiting: st.waiting, pace: st.mode }
+}
+
+/**
+ * Follows a live run until it ends. With the socket open, events arrive by
+ * push and this loop only waits; while the socket is down it polls, so a run
+ * never stalls on screen because of a dropped connection.
+ */
+async function follow(gen: number, get: () => ScenarioState) {
+  while (gen === generation && get().status === 'running' && !get().replay) {
+    if (!isLiveOpen('a')) await get().syncRun()
+    await sleep(isLiveOpen('a') ? 1000 : 300)
+  }
+}
 
 function stopTimer() {
   if (replayTimer) clearInterval(replayTimer)
@@ -133,25 +159,11 @@ export const useScenario = create<ScenarioState>((set, get) => ({
         pace,
       })
       const runId = started.data.run_id
+      if (gen !== generation) return
       set({ runId, status: 'running', startedAt: Date.now() })
-      let after = -1
-      while (gen === generation) {
-        const res = await api.a.get<ScenarioRun>(`/scenarios/runs/${runId}`, { params: { after } })
-        if (gen !== generation) return
-        const fresh = res.data.events
-        if (fresh.length > 0) after = fresh[fresh.length - 1].seq
-        set((s) => ({
-          events: [...s.events, ...fresh],
-          status: res.data.status,
-          exitCode: res.data.exit_code,
-          error: res.data.error,
-          waiting: res.data.waiting,
-          pace: res.data.mode,
-          startedAt: res.data.started_at * 1000,
-        }))
-        if (res.data.status !== 'running') return
-        await sleep(300)
-      }
+      // Events pushed before runId was known were ignored; fetch them now.
+      await get().syncRun()
+      await follow(gen, get)
     } catch (err) {
       if (gen !== generation) return
       set({ status: 'failed', error: describeError(err) })
@@ -198,6 +210,105 @@ export const useScenario = create<ScenarioState>((set, get) => ({
       if (gen !== generation) return
       set({ status: 'failed', error: describeError(err) })
     }
+  },
+
+  adoptActive: async () => {
+    if (get().status !== 'idle' || get().runId) return
+    try {
+      const res = await api.a.get<{ runs: RunSummary[] }>('/scenarios/runs')
+      const live = res.data.runs.find((r) => r.status === 'running')
+      if (!live || get().status !== 'idle' || get().runId) return
+      const gen = ++generation
+      set({
+        runId: live.run_id,
+        scenario: live.scenario,
+        topic: live.topic,
+        status: 'running',
+        startedAt: live.started_at * 1000,
+        events: [],
+        error: null,
+        exitCode: null,
+        waiting: null,
+      })
+      await get().syncRun()
+      await follow(gen, get)
+    } catch {
+      // Nothing to resume; the page stays on the scenario picker.
+    }
+  },
+
+  syncRun: async () => {
+    if (syncing) return syncing
+    const gen = generation
+    syncing = (async () => {
+      const { runId, replay, status } = get()
+      if (!runId || replay || status === 'idle' || status === 'starting') return
+      try {
+        const res = await api.a.get<ScenarioRun>(`/scenarios/runs/${runId}`, {
+          params: { after: lastSeq(get().events) },
+        })
+        if (gen !== generation || get().runId !== runId) return
+        set((s) => {
+          const last = lastSeq(s.events)
+          const fresh = res.data.events.filter((e) => e.seq > last)
+          return {
+            events: fresh.length ? [...s.events, ...fresh] : s.events,
+            status: res.data.status,
+            exitCode: res.data.exit_code,
+            error: res.data.error,
+            waiting: res.data.waiting,
+            pace: res.data.mode,
+            startedAt: res.data.started_at * 1000,
+          }
+        })
+      } catch (err) {
+        if (gen === generation && !isLiveOpen('a')) set({ error: describeError(err) })
+      }
+    })().finally(() => {
+      syncing = null
+    })
+    return syncing
+  },
+
+  applyLive: (msg) => {
+    const s = get()
+    if (s.replay) return
+    if (msg.type === 'scenario.started') {
+      // A run started from another tab or by a teammate: follow it here too,
+      // but only when this view is not showing something already.
+      if (s.status !== 'idle' || s.runId) return
+      const gen = ++generation
+      set({
+        runId: msg.data.run_id,
+        scenario: msg.data.scenario,
+        topic: msg.data.topic,
+        pace: msg.data.pace,
+        status: 'running',
+        startedAt: msg.data.started_at * 1000,
+        events: [],
+        error: null,
+        exitCode: null,
+        waiting: null,
+      })
+      void get().syncRun().then(() => follow(gen, get))
+      return
+    }
+    if (msg.type !== 'scenario.event' && msg.type !== 'scenario.state') return
+    if (msg.data.run_id !== s.runId) return
+    const st = msg.data.state
+    if (msg.type === 'scenario.event') {
+      const ev = msg.data.event
+      const last = lastSeq(s.events)
+      if (ev.seq <= last) return
+      if (ev.seq > last + 1) {
+        void get().syncRun() // a gap: something was missed, fetch the range
+        return
+      }
+      set({ events: [...s.events, ev], ...stateFields(st) })
+      return
+    }
+    set(stateFields(st))
+    if (st.last_seq > lastSeq(s.events)) void get().syncRun()
   },
 
   setReplaySpeed: (speed) => set((s) => (s.replay ? { replay: { ...s.replay, speed } } : {})),

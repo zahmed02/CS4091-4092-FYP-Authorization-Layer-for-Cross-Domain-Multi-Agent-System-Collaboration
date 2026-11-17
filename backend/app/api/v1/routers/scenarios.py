@@ -1,7 +1,8 @@
 """Runs the cross-domain collaboration scenarios for the dashboard.
 
-The browser starts a run, polls for events, and can steer it while it runs
-(pace, next step, revoke an agent). Finished runs are saved to demo-runs/ so
+The browser starts a run, receives its events over the live WebSocket
+(GET /runs/{id} remains as a catch-up and fallback poll), and can steer it
+while it runs (pace, next step, revoke an agent). Finished runs are saved to demo-runs/ so
 they can be replayed later. Admin only: scenarios issue and revoke tokens."""
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from app.agents.researcher import TOPIC, ResearcherAgent
 from app.agents.scenario import EXPIRY_TTL_S, SCENARIOS, Control, Event, execute
 from app.api.deps import require_admin
 from app.core.config import get_settings
+from app.core.events import hub
 
 router = APIRouter(
     prefix="/scenarios", tags=["scenarios"], dependencies=[Depends(require_admin)]
@@ -63,7 +65,25 @@ class Run:
         self.events: list[dict] = []
 
     def add(self, ev: Event) -> None:
-        self.events.append(ev.as_dict())
+        item = ev.as_dict()
+        self.events.append(item)
+        hub.publish(
+            "scenario.event", {"run_id": self.run_id, "event": item, "state": self.state()}
+        )
+
+    def state(self) -> dict:
+        """The small, fast-changing part of a run the live view needs."""
+        return {
+            "status": self.status,
+            "exit_code": self.exit_code,
+            "error": self.error,
+            "mode": self.control.mode,
+            "waiting": self.control.waiting,
+            "last_seq": self.events[-1]["seq"] if self.events else -1,
+        }
+
+    def push_state(self) -> None:
+        hub.publish("scenario.state", {"run_id": self.run_id, "state": self.state()})
 
     def summary(self) -> dict:
         return {
@@ -124,6 +144,7 @@ async def _drive(run: Run) -> None:
     finally:
         run.control.waiting = None
         run.save()
+        run.push_state()
 
 
 def _saved() -> list[dict]:
@@ -171,6 +192,7 @@ async def start(body: RunRequest) -> dict:
     task = asyncio.create_task(_drive(run))
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
+    hub.publish("scenario.started", {**run.summary(), "pace": body.pace})
     return {"run_id": run_id, "pace": body.pace}
 
 
@@ -214,6 +236,7 @@ async def poll(run_id: str, after: int = -1) -> dict:
 async def set_mode(run_id: str, body: ControlRequest) -> dict:
     run = _live(run_id)
     run.control.set_mode(body.mode)
+    run.push_state()
     return {"mode": run.control.mode}
 
 
@@ -221,6 +244,8 @@ async def set_mode(run_id: str, body: ControlRequest) -> dict:
 async def next_step(run_id: str) -> dict:
     run = _live(run_id)
     run.control.next()
+    run.control.waiting = None  # beat() clears it too, but only once it resumes
+    run.push_state()
     return {"waiting": run.control.waiting}
 
 

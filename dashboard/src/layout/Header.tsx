@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import { DOMAIN_KEYS, DOMAINS } from '../api/client'
 import type { DomainKey } from '../api/client'
 import { useHealth } from '../api/queries'
+import { LiveLink } from '../components/live/LiveLink'
 import { cn } from '../lib/cn'
 import type { NavItem } from './nav'
 
@@ -120,6 +121,7 @@ export function Header({ item }: { item: NavItem }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <LiveLink />
         <DockerStatus />
         {DOMAIN_KEYS.map((k) => (
           <DomainStatus key={k} d={k} />

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { DomainKey } from './client'
+import { usePollInterval } from '../live/store'
 import type { PeerSyncResult, TrustDomain, VerificationResult } from './types'
 
 export interface Team {
@@ -70,7 +71,7 @@ export function useTeams(d: DomainKey) {
 export function useTrustDomains(d: DomainKey) {
   return useQuery({
     queryKey: ['trust-domains', d],
-    refetchInterval: 8000,
+    refetchInterval: usePollInterval(d, 8000),
     queryFn: async () => (await api[d].get<TrustDomain[]>('/trust-domains')).data,
   })
 }
@@ -78,7 +79,7 @@ export function useTrustDomains(d: DomainKey) {
 export function useTokenLedger(d: DomainKey) {
   return useQuery({
     queryKey: ['token-ledger', d],
-    refetchInterval: 4000,
+    refetchInterval: usePollInterval(d, 4000),
     queryFn: async () => (await api[d].get<TokenSummary[]>('/tokens', { params: { limit: 50 } })).data,
   })
 }

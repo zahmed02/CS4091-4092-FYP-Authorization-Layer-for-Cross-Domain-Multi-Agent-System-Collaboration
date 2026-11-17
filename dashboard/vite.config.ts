@@ -6,15 +6,23 @@ import tailwindcss from '@tailwindcss/vite'
 // The browser talks to /proxy/a and /proxy/b. This dev server forwards those to
 // the two backends and adds each domain's admin key on the way, so the keys
 // stay in dashboard/.env.local and are never shipped in the browser bundle.
+// The same applies to the live WebSocket (/proxy/<d>/api/v1/live): browsers
+// cannot set headers on a WebSocket, so the key is added to the upgrade here.
 function domainProxy(port: string, adminKey: string | undefined): ProxyOptions {
   return {
     target: `http://127.0.0.1:${port}`,
     changeOrigin: true,
+    ws: true,
     rewrite: (path) => path.replace(/^\/proxy\/[ab]/, ''),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
         if (adminKey) proxyReq.setHeader('X-Admin-Key', adminKey)
       })
+      proxy.on('proxyReqWs', (proxyReq) => {
+        if (adminKey) proxyReq.setHeader('X-Admin-Key', adminKey)
+      })
+      // A backend restarting mid-demo must not take the dev server down.
+      proxy.on('error', () => {})
     },
   }
 }

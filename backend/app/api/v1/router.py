@@ -4,6 +4,7 @@ from app.api.v1.routers import (
     audit,
     collab,
     demo,
+    live,
     metrics,
     revocations,
     scenarios,
@@ -26,5 +27,6 @@ for _router in (
     metrics.router,
     audit.router,
     scenarios.router,
+    live.router,
 ):
     api_router.include_router(_router)

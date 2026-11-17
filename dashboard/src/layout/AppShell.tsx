@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import type { CSSProperties } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
+import { LinkBanner } from '../components/live/LiveLink'
 import { Header } from './Header'
 import { NAV } from './nav'
 import { Sidebar } from './Sidebar'
@@ -15,6 +16,7 @@ export function AppShell() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header item={item} />
+        <LinkBanner />
         <main className="flex-1 px-6 py-6">
           <AnimatePresence mode="wait">
             <motion.div

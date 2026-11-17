@@ -5,6 +5,8 @@ Each trust domain (domain-a, domain-b) runs this exact same app, started
 with a different APP_ENV_FILE and port.
 """
 
+import asyncio
+import contextlib
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,10 +15,13 @@ from sqlalchemy import text
 
 from app.api.deps import RedisClient
 from app.api.v1.router import api_router
+from app.api.v1.routers.live import ticker
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.events import hub
 from app.core.redis_client import create_redis_client
 from app.db.session import AsyncSessionLocal, engine
+from app.services import live_audit  # noqa: F401  (registers the audit -> live hook)
 from app.services.trust_service import ensure_self_trust_domain
 
 settings = get_settings()
@@ -25,9 +30,15 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.redis = create_redis_client()
+    hub.start(app.state.redis, settings.trust_domain_id)
+    live_ticker = asyncio.create_task(ticker(app.state.redis), name="live-ticker")
     async with AsyncSessionLocal() as db:
         await ensure_self_trust_domain(db)
     yield
+    live_ticker.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await live_ticker
+    await hub.stop()
     await app.state.redis.aclose()
     await engine.dispose()
 
