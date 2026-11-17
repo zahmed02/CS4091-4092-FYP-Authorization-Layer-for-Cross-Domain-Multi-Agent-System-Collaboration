@@ -37,8 +37,12 @@ Pace = Literal["fast", "slow", "step"]
 
 
 class RunRequest(BaseModel):
-    scenario: Literal["normal", "revoke", "scope", "expired", "team"] = "normal"
+    scenario: Literal["normal", "revoke", "scope", "expired", "team", "swarm"] = (
+        "normal"
+    )
     revoke_after: int = Field(default=1, ge=0, le=50)
+    # swarm only: how many agents take part
+    agents: int = Field(default=100, ge=2, le=200)
     topic: str | None = Field(default=None, max_length=200)
     pace: Pace = "fast"
 
@@ -48,7 +52,10 @@ class ControlRequest(BaseModel):
 
 
 class RevokeRequest(BaseModel):
-    role: Literal["researcher", "analyst", "writer", "reviewer", "auditor"]
+    # A named agent, or in the swarm a whole team such as "c-team-3".
+    role: str = Field(
+        pattern=r"^(researcher|analyst|writer|reviewer|auditor|[a-z0-9]{1,16}-team-\d{1,2})$"
+    )
 
 
 class Run:
@@ -56,6 +63,7 @@ class Run:
         self.run_id = run_id
         self.scenario = body.scenario
         self.revoke_after = body.revoke_after
+        self.agents = body.agents
         self.topic = (body.topic or "").strip() or TOPIC
         self.control = Control(body.pace)
         self.status = "running"
@@ -68,7 +76,8 @@ class Run:
         item = ev.as_dict()
         self.events.append(item)
         hub.publish(
-            "scenario.event", {"run_id": self.run_id, "event": item, "state": self.state()}
+            "scenario.event",
+            {"run_id": self.run_id, "event": item, "state": self.state()},
         )
 
     def state(self) -> dict:
@@ -90,6 +99,7 @@ class Run:
             "run_id": self.run_id,
             "scenario": self.scenario,
             "topic": self.topic,
+            "agents": self.agents if self.scenario == "swarm" else None,
             "status": self.status,
             "exit_code": self.exit_code,
             "started_at": self.started_at,
@@ -135,6 +145,7 @@ async def _drive(run: Run) -> None:
             task_id=run.run_id,
             topic=run.topic,
             control=run.control,
+            agents=run.agents,
         )
         run.exit_code = outcome.exit_code
         run.status = "completed"

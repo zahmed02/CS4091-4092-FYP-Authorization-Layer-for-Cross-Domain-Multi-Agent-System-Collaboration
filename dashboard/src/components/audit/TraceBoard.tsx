@@ -85,7 +85,6 @@ function Segment({ from, to, color, delay, mode }: { from: number; to: number; c
         left: `${from}%`,
         width: `${to - from}%`,
         background: mode === 'tail' ? `linear-gradient(90deg, ${color}, transparent)` : color,
-        boxShadow: `0 0 12px -1px ${color}`,
       }}
       initial={{ scaleX: 0 }}
       animate={{ scaleX: 1 }}
@@ -120,7 +119,7 @@ function Lane({ trace, t0, axisMax, onSelect }: { trace: Trace; t0: number; axis
         </div>
 
         <div className="relative h-[68px] rounded-lg border border-line bg-raised/50">
-          <span className="absolute h-3 w-3 -translate-x-1/2 rounded-full border-2 bg-panel" style={{ left: `${startX}%`, top: 22, borderColor: 'var(--color-ok)', boxShadow: '0 0 8px var(--color-ok)' }} />
+          <span className="absolute h-3 w-3 -translate-x-1/2 rounded-full border-2 bg-panel" style={{ left: `${startX}%`, top: 22, borderColor: 'var(--color-ok)' }} />
           <span className="absolute -translate-x-1/2 text-[10px] font-bold text-ok" style={{ left: `${startX}%`, top: 46 }}>
             Start
           </span>
@@ -154,7 +153,7 @@ function Lane({ trace, t0, axisMax, onSelect }: { trace: Trace; t0: number; axis
                 title={`${momentLabel(e)} ${DOMAINS[e.domain].label}, ${clock(e.timestamp)}. Click for the full record.`}
                 aria-label={`${momentLabel(e)} ${DOMAINS[e.domain].label} ${clock(e.timestamp)}`}
                 className="absolute z-10 flex h-7 w-7 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-2 bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                style={{ left: `${xs[i]}%`, top: 14, color: m.color, borderColor: m.color, boxShadow: `0 0 ${stop ? 18 : 12}px -1px ${m.color}` }}
+                style={{ left: `${xs[i]}%`, top: 14, color: m.color, borderColor: m.color }}
                 initial={{ scale: 0 }}
                 animate={{ scale: stop ? 1.15 : 1 }}
                 whileHover={{ scale: 1.25 }}

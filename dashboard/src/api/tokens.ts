@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { DomainKey } from './client'
 import { usePollInterval } from '../live/store'
@@ -68,20 +68,26 @@ export function useTeams(d: DomainKey) {
   })
 }
 
-export function useTrustDomains(d: DomainKey) {
-  return useQuery({
+export const trustDomainsQuery = (d: DomainKey, live: boolean) =>
+  queryOptions({
     queryKey: ['trust-domains', d],
-    refetchInterval: usePollInterval(d, 8000),
+    refetchInterval: live ? false : 8000,
     queryFn: async () => (await api[d].get<TrustDomain[]>('/trust-domains')).data,
   })
+
+export function useTrustDomains(d: DomainKey) {
+  return useQuery(trustDomainsQuery(d, usePollInterval(d, 8000) === false))
 }
 
-export function useTokenLedger(d: DomainKey) {
-  return useQuery({
+export const ledgerQuery = (d: DomainKey, live: boolean) =>
+  queryOptions({
     queryKey: ['token-ledger', d],
-    refetchInterval: usePollInterval(d, 4000),
+    refetchInterval: live ? false : 4000,
     queryFn: async () => (await api[d].get<TokenSummary[]>('/tokens', { params: { limit: 50 } })).data,
   })
+
+export function useTokenLedger(d: DomainKey) {
+  return useQuery(ledgerQuery(d, usePollInterval(d, 4000) === false))
 }
 
 export async function createTeam(d: DomainKey, name: string): Promise<Team> {

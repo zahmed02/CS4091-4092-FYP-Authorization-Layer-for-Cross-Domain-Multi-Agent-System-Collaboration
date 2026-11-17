@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import { DOMAIN_KEYS } from '../api/client'
 import type { DomainKey } from '../api/client'
 import { TRAFFIC } from './types'
 import type { LinkInfo, LiveMessage, Received } from './types'
@@ -46,28 +48,54 @@ function describe(msg: LiveMessage): string {
 }
 
 export const useLive = create<LiveStore>((set) => ({
-  links: { a: blank('a'), b: blank('b') },
+  links: Object.fromEntries(DOMAIN_KEYS.map((k) => [k, blank(k)])),
 
   patch: (d, p) => set((s) => ({ links: { ...s.links, [d]: { ...s.links[d], ...p } } })),
 
-  received: (d, msg) =>
-    set((s) => {
-      const cur = s.links[d]
-      const now = Date.now()
-      const next: Partial<LinkInfo> = { received: cur.received + 1 }
-      if (TRAFFIC.has(msg.type) || msg.type === 'resync') {
-        const from = now - WINDOW_MS
-        next.arrivals = [...cur.arrivals.filter((t) => t >= from), now]
-        const item: Received = { id: nextId++, type: msg.type, at: now, label: describe(msg) }
-        next.recent = [item, ...cur.recent].slice(0, RECENT)
-      }
-      return { links: { ...s.links, [d]: { ...cur, ...next } } }
-    }),
+  // Counted per message but committed a few times a second: re-rendering the
+  // header for each of several hundred events in a burst would stall the page.
+  received: (d, msg) => {
+    const b = (buffer[d] ??= { count: 0, items: [] })
+    b.count += 1
+    if (TRAFFIC.has(msg.type) || msg.type === 'resync') {
+      b.items.push({ id: nextId++, type: msg.type, at: Date.now(), label: describe(msg) })
+    }
+    flushTimer ??= setTimeout(() => {
+      flushTimer = null
+      const pending = buffer
+      buffer = {}
+      set((s) => {
+        const links = { ...s.links }
+        for (const k of Object.keys(pending) as DomainKey[]) {
+          const cur = links[k]
+          const { count, items } = pending[k]!
+          const from = Date.now() - WINDOW_MS
+          links[k] = {
+            ...cur,
+            received: cur.received + count,
+            arrivals: items.length
+              ? [...cur.arrivals.filter((t) => t >= from), ...items.map((i) => i.at)]
+              : cur.arrivals,
+            recent: items.length ? [...items.reverse(), ...cur.recent].slice(0, RECENT) : cur.recent,
+          }
+        }
+        return { links }
+      })
+    }, 200)
+  },
 }))
+
+let buffer: Partial<Record<DomainKey, { count: number; items: Received[] }>> = {}
+let flushTimer: ReturnType<typeof setTimeout> | null = null
 
 /** True while the domain's socket is open, so polling can stand down. */
 export function useLiveOpen(d: DomainKey): boolean {
   return useLive((s) => s.links[d].state === 'open')
+}
+
+/** Whether each domain's socket is open, for components that read every domain. */
+export function useLiveOpenMap(): Record<DomainKey, boolean> {
+  return useLive(useShallow((s) => Object.fromEntries(DOMAIN_KEYS.map((k) => [k, s.links[k]?.state === 'open']))))
 }
 
 /** Poll every `ms` only while the live socket is down; push takes over when it is up. */

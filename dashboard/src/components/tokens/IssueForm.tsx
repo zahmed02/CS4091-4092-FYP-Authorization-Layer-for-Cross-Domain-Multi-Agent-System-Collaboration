@@ -46,13 +46,13 @@ function Chip({ on, onClick, children, color }: { on: boolean; onClick: () => vo
 }
 
 export function IssueForm({ onIssued }: { onIssued: (t: IssuedHere) => void }) {
-  const [domain, setDomain] = useState<DomainKey>('a')
+  const [domain, setDomain] = useState<DomainKey>(DOMAIN_KEYS[0])
   const [teamId, setTeamId] = useState(NEW_TEAM)
   const [teamName, setTeamName] = useState('demo-team')
   const [role, setRole] = useState('researcher')
   const [actions, setActions] = useState<string[]>(['task:contribute'])
   const [custom, setCustom] = useState('')
-  const [audience, setAudience] = useState<DomainKey[]>(['a', 'b'])
+  const [audience, setAudience] = useState<DomainKey[]>(DOMAIN_KEYS)
   const [ttl, setTtl] = useState(900)
   const teams = useTeams(domain)
   const qc = useQueryClient()

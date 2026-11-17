@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Boxes,
   Ban,
   CheckCheck,
   Eye,
@@ -27,9 +28,11 @@ const ICONS: Record<ScenarioName, LucideIcon> = {
   revoke: Ban,
   scope: Eye,
   expired: Hourglass,
+  swarm: Boxes,
 }
 
-const ORDER: ScenarioName[] = ['team', 'normal', 'revoke', 'scope', 'expired']
+const ORDER: ScenarioName[] = ['team', 'swarm', 'normal', 'revoke', 'scope', 'expired']
+const SWARM_SIZES = [10, 25, 50, 100, 150, 200]
 
 const PACES: { id: Pace; label: string; icon: LucideIcon; hint: string }[] = [
   { id: 'fast', label: 'Fast', icon: Zap, hint: 'No pauses between steps' },
@@ -57,7 +60,7 @@ function PaceControl({ disabled }: { disabled?: boolean }) {
           {pace === p.id && (
             <motion.span
               layoutId="pace-active"
-              className="absolute inset-0 rounded-md bg-accent shadow-[0_0_16px_-4px_var(--accent)]"
+              className="absolute inset-0 rounded-md bg-accent"
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             />
           )}
@@ -120,7 +123,7 @@ export function PresenterBar() {
 
   return (
     <Panel title="Run a scenario" icon={<Play size={16} />} glow={live}>
-      <div role="radiogroup" aria-label="Scenario" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+      <div role="radiogroup" aria-label="Scenario" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {ORDER.map((key) => {
           const Icon = ICONS[key]
           const active = s.scenario === key
@@ -133,7 +136,7 @@ export function PresenterBar() {
               onClick={() => s.setScenario(key)}
               className={cn(
                 'relative rounded-xl border p-3 text-left transition disabled:cursor-not-allowed',
-                active ? 'border-accent/70 shadow-[0_0_24px_-10px_var(--accent)]' : 'border-line hover:border-accent/35',
+                active ? 'border-accent/70' : 'border-line hover:border-accent/35',
                 busy && !active && 'opacity-40',
               )}
             >
@@ -170,6 +173,35 @@ export function PresenterBar() {
             className="rounded-lg border border-line bg-raised px-3 py-2 text-sm font-medium text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none"
           />
         </label>
+        {s.scenario === 'swarm' && (
+          <>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-dim">
+              Agents
+              <select
+                value={s.agents}
+                disabled={busy}
+                onChange={(e) => s.setAgents(Number(e.target.value))}
+                className="rounded-lg border border-line bg-raised px-2 py-2 text-sm text-fg"
+              >
+                {SWARM_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n} agents
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 pb-2 text-xs font-semibold text-dim">
+              <input
+                type="checkbox"
+                checked={s.revokeAfter > 0}
+                disabled={busy}
+                onChange={(e) => s.setRevokeAfter(e.target.checked ? 1 : 0)}
+                className="accent-[var(--accent)]"
+              />
+              Revoke one team mid-task
+            </label>
+          </>
+        )}
         {s.scenario === 'revoke' && total > 0 && (
           <label className="flex flex-col gap-1 text-xs font-semibold text-dim">
             Revoke before fact

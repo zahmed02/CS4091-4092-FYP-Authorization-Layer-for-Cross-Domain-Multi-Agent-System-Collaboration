@@ -5,13 +5,13 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg: #050816;
-  --color-panel: #0a1030;
-  --color-raised: #111a3e;
-  --color-line: #1f2c58;
-  --color-fg: #e9eeff;
-  --color-dim: #94a3cc;
-  --color-faint: #5f6e9a;
+  --color-bg: #000000;
+  --color-panel: #0b0b0d;
+  --color-raised: #151518;
+  --color-line: #26262b;
+  --color-fg: #ededf0;
+  --color-dim: #a0a0aa;
+  --color-faint: #66666f;
 
   --color-domain-a: #38bdf8;
   --color-domain-b: #a78bfa;
@@ -52,12 +52,6 @@ body,
 body {
   margin: 0;
   background-color: var(--color-bg);
-  background-image:
-    radial-gradient(52rem 30rem at 92% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(44rem 28rem at -6% 108%, color-mix(in srgb, var(--color-domain-b) 13%, transparent), transparent 70%),
-    radial-gradient(color-mix(in srgb, var(--color-line) 85%, transparent) 1px, transparent 1.2px);
-  background-size: auto, auto, 26px 26px;
-  background-attachment: fixed;
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

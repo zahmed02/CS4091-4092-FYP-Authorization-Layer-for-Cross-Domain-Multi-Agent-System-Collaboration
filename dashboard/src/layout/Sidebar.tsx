@@ -31,9 +31,9 @@ function Models() {
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-line bg-panel/85 backdrop-blur lg:w-60">
+    <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-line bg-panel lg:w-60">
       <div className="flex items-center gap-3 border-b border-line px-4 py-5">
-        <ShieldCheck className="shrink-0 text-overview drop-shadow-[0_0_10px_var(--color-overview)]" size={26} />
+        <ShieldCheck className="shrink-0 text-overview" size={26} />
         <div className="hidden leading-tight lg:block">
           <p className="text-sm font-extrabold tracking-tight">Agent Authorization</p>
           <p className="text-xs text-dim">Cross-domain console</p>
@@ -52,7 +52,7 @@ export function Sidebar() {
                 {isActive && (
                   <motion.span
                     layoutId="nav-active"
-                    className="absolute inset-0 rounded-xl border shadow-[0_0_22px_-10px_var(--accent)]"
+                    className="absolute inset-0 rounded-xl border"
                     style={{
                       borderColor: `color-mix(in srgb, ${item.color} 50%, transparent)`,
                       background: `color-mix(in srgb, ${item.color} 13%, transparent)`,

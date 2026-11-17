@@ -23,6 +23,13 @@ export interface AuditEvent {
   detail: Record<string, unknown> | null
 }
 
+/** Totals over a domain's whole audit log (GET /audit-events/stats). */
+export interface AuditStats {
+  total: number
+  by_type: Record<string, number>
+  cross: { accepted: number; refused: number; synced: number }
+}
+
 export interface ProcessMetrics {
   pid: number
   rss_bytes: number
@@ -65,7 +72,7 @@ export interface PeerSyncResult {
   duration_ms: number
 }
 
-export type ScenarioName = 'normal' | 'revoke' | 'scope' | 'expired' | 'team'
+export type ScenarioName = 'normal' | 'revoke' | 'scope' | 'expired' | 'team' | 'swarm'
 export type RunStatus = 'running' | 'completed' | 'failed'
 export type Pace = 'fast' | 'slow' | 'step'
 
@@ -73,7 +80,7 @@ export interface ScenarioEvent {
   seq: number
   t: number
   actor: string
-  kind: 'info' | 'issue' | 'stage' | 'wait' | 'llm' | 'verdict' | 'revoke' | 'abort' | 'summary' | 'done'
+  kind: 'info' | 'issue' | 'stage' | 'wait' | 'llm' | 'verdict' | 'revoke' | 'abort' | 'summary' | 'done' | 'agent'
   message: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: Record<string, any>

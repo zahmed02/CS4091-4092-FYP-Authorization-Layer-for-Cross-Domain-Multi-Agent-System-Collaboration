@@ -1,5 +1,5 @@
-import { FederationMap } from '../components/overview/FederationMap'
+import { FederationView } from '../components/overview/FederationView'
 
 export function Overview() {
-  return <FederationMap />
+  return <FederationView />
 }

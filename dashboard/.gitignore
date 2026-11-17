@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Per-machine list of trust domains (overrides domains.json)
+domains.local.json

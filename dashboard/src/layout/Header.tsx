@@ -3,16 +3,12 @@ import { Container, Database, MemoryStick, Server } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { DOMAIN_KEYS, DOMAINS } from '../api/client'
 import type { DomainKey } from '../api/client'
-import { useHealth } from '../api/queries'
+import { healthQuery, usePerDomain } from '../api/queries'
+import type { HealthState } from '../api/queries'
 import { LiveLink } from '../components/live/LiveLink'
 import { cn } from '../lib/cn'
 import type { NavItem } from './nav'
 
-// Host ports from docker-compose.yml and the uvicorn commands.
-const PORTS: Record<DomainKey, { api: number; db: number; redis: number }> = {
-  a: { api: 9001, db: 5432, redis: 6379 },
-  b: { api: 9002, db: 5433, redis: 6380 },
-}
 
 type Light = 'up' | 'down' | 'wait'
 
@@ -63,10 +59,10 @@ function Chip({
 const light = (ok: boolean | undefined, pending: boolean): Light =>
   pending ? 'wait' : ok ? 'up' : 'down'
 
-function DomainStatus({ d }: { d: DomainKey }) {
-  const { data, isPending } = useHealth(d)
+function DomainStatus({ d, data, isPending }: { d: DomainKey; data: HealthState | undefined; isPending: boolean }) {
   const meta = DOMAINS[d]
-  const p = PORTS[d]
+  // Ports come from domains.json, matching docker-compose.yml and the uvicorn commands.
+  const p = { api: meta.port, db: meta.dbPort ?? '?', redis: meta.redisPort ?? '?' }
   const state = (ok: boolean | undefined) => light(ok, isPending)
   return (
     <div
@@ -83,30 +79,31 @@ function DomainStatus({ d }: { d: DomainKey }) {
   )
 }
 
-function DockerStatus() {
-  const a = useHealth('a')
-  const b = useHealth('b')
-  const pending = a.isPending || b.isPending
-  // The four compose services are two PostgreSQL and two Redis containers. A
-  // database or Redis answering from the backend means its container is up.
-  const running = [a.data?.db, a.data?.redis, b.data?.db, b.data?.redis].filter(Boolean).length
-  const state: Light = pending ? 'wait' : running === 4 ? 'up' : 'down'
+function DockerStatus({ health }: { health: Record<DomainKey, { data?: HealthState; isPending: boolean }> }) {
+  const all = DOMAIN_KEYS.map((k) => health[k])
+  const pending = all.some((h) => h.isPending)
+  // Each domain has a PostgreSQL and a Redis container. A database or Redis
+  // answering from the backend means its container is up.
+  const total = DOMAIN_KEYS.length * 2
+  const running = all.flatMap((h) => [h.data?.db, h.data?.redis]).filter(Boolean).length
+  const state: Light = pending ? 'wait' : running === total ? 'up' : 'down'
   return (
     <Chip
       icon={Container}
-      label={pending ? 'Docker' : `Docker ${running}/4`}
+      label={pending ? 'Docker' : `Docker ${running}/${total}`}
       state={state}
-      title="PostgreSQL and Redis containers for both domains, judged by the backends' health checks"
+      title="PostgreSQL and Redis containers for every domain, judged by the backends' health checks"
     />
   )
 }
 
 export function Header({ item }: { item: NavItem }) {
+  const health = usePerDomain(healthQuery)
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bg/75 px-6 py-3 backdrop-blur-md">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bg px-6 py-3">
       <div className="flex items-center gap-3">
         <span
-          className="flex h-9 w-9 items-center justify-center rounded-lg border shadow-[0_0_22px_-8px_var(--accent)]"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border"
           style={{
             color: item.color,
             borderColor: `color-mix(in srgb, ${item.color} 45%, transparent)`,
@@ -122,9 +119,9 @@ export function Header({ item }: { item: NavItem }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <LiveLink />
-        <DockerStatus />
+        <DockerStatus health={health} />
         {DOMAIN_KEYS.map((k) => (
-          <DomainStatus key={k} d={k} />
+          <DomainStatus key={k} d={k} data={health[k].data} isPending={health[k].isPending} />
         ))}
       </div>
     </header>

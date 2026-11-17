@@ -1,3 +1,4 @@
+import { DOMAIN_KEYS } from '../api/client'
 import { KeyRound, LayoutDashboard, Network, ScrollText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -13,14 +14,14 @@ export const NAV: NavItem[] = [
   {
     path: '/',
     label: 'Overview',
-    summary: 'State of both trust domains and their link',
+    summary: `State of the ${DOMAIN_KEYS.length} trust domains and the links between them`,
     icon: LayoutDashboard,
     color: 'var(--color-overview)',
   },
   {
     path: '/collaboration',
     label: 'Collaboration',
-    summary: 'Agents from two domains working on one task',
+    summary: 'Agents from different domains working on one task',
     icon: Network,
     color: 'var(--color-collab)',
   },
@@ -34,7 +35,7 @@ export const NAV: NavItem[] = [
   {
     path: '/audit',
     label: 'Audit',
-    summary: 'Every decision both domains recorded',
+    summary: `Every decision the ${DOMAIN_KEYS.length} domains recorded`,
     icon: ScrollText,
     color: 'var(--color-audit)',
   },

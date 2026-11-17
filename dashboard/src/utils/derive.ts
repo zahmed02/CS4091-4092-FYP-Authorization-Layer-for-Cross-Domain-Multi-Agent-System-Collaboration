@@ -240,4 +240,8 @@ export const SCENARIOS = {
     label: 'Token expires',
     blurb: 'A short-lived token works at first, then is refused once it expires.',
   },
+  swarm: {
+    label: 'Swarm of agents',
+    blurb: 'Up to 200 agents in teams join across both domains; one team is revoked mid-task.',
+  },
 } as const

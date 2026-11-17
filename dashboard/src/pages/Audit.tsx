@@ -2,7 +2,8 @@ import { Download, Pause, Play, ScrollText, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DOMAIN_KEYS, DOMAINS } from '../api/client'
 import type { DomainKey } from '../api/client'
-import { useAuditFeed } from '../api/audit'
+import { auditFeedQuery } from '../api/audit'
+import { usePerDomain } from '../api/queries'
 import { AuditCharts } from '../components/audit/AuditCharts'
 import { TraceBoard } from '../components/audit/TraceBoard'
 import type { View } from '../components/audit/TraceBoard'
@@ -57,12 +58,13 @@ export function Audit() {
   const [selected, setSelected] = useState<Row | null>(null)
   const [followed, setFollowed] = useState<string | null>(null)
   const [view, setView] = useState<View>('run')
-  const a = useAuditFeed('a', limit, live)
-  const b = useAuditFeed('b', limit, live)
-
+  const feeds = usePerDomain((d, open) => auditFeedQuery(d, open, limit, live))
+  // A stable signature of the feeds' data, so the merge reruns only on change.
+  const stamp = DOMAIN_KEYS.map((k) => feeds[k].dataUpdatedAt).join()
   const all = useMemo(
-    () => [...toRows('a', a.data), ...toRows('b', b.data)].sort((x, y) => y.ts - x.ts),
-    [a.data, b.data],
+    () => DOMAIN_KEYS.flatMap((k) => toRows(k, feeds[k].data)).sort((x, y) => y.ts - x.ts),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stamp],
   )
   const reasons = useMemo(
     () => [...new Set(all.map((r) => reasonOf(r)).filter((x): x is string => x !== null))].sort(),
@@ -86,7 +88,7 @@ export function Audit() {
   const refused = rows.filter((r) => r.event_type === 'token_rejected').length
   const reach = useMemo(() => reachTimes(all), [all])
   const med = median(reach.map((r) => r.ms))
-  const failed = DOMAIN_KEYS.filter((k) => (k === 'a' ? a : b).isError)
+  const failed = DOMAIN_KEYS.filter((k) => feeds[k].isError)
 
   function download() {
     const blob = new Blob([toCsv(rows)], { type: 'text/csv' })
@@ -105,10 +107,10 @@ export function Audit() {
         <Kpi label="Accepted" value={String(accepted)} color="var(--color-ok)" />
         <Kpi label="Refused" value={String(refused)} color="var(--color-bad)" />
         <Kpi
-          label="Median time for a revocation to reach the other domain"
+          label="Median time for a revocation to reach a peer domain"
           value={med === null ? 'n/a' : ms(med)}
           color="var(--color-tokens)"
-          hint={`${reach.length} revocation${reach.length === 1 ? '' : 's'} recorded at both domains`}
+          hint={`${reach.length} revocation${reach.length === 1 ? '' : 's'} recorded at a peer`}
         />
       </div>
 
@@ -131,7 +133,7 @@ export function Audit() {
         <div className="mb-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Chip on={domain === 'all'} onClick={() => setDomain('all')}>
-              Both domains
+              All domains
             </Chip>
             {DOMAIN_KEYS.map((k) => (
               <Chip key={k} on={domain === k} color={DOMAINS[k].color} onClick={() => setDomain(k)}>

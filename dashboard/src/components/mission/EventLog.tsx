@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { useState } from 'react'
+import { domainById } from '../../api/client'
 import type { ScenarioEvent } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { roleMeta, stageMeta } from '../../lib/roles'
@@ -42,7 +43,7 @@ function Row({
   if (ev.kind === 'issue') {
     icon = <KeyRound size={14} />
     color = 'var(--color-tokens)'
-    text = `${d.domain === 'domain-a' ? 'Domain A' : 'Domain B'} issued a token to the ${roleMeta(d.role).label.toLowerCase()}`
+    text = `${domainById(d.domain)?.label ?? d.domain} issued a token to the ${roleMeta(d.role).label.toLowerCase()}`
   } else if (ev.kind === 'stage') {
     const st = stageMeta(d.stage)
     icon = <Sparkles size={14} />

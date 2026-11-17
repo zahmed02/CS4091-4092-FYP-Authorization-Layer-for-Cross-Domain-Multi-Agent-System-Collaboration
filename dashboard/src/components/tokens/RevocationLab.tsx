@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Ban, Check, Copy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { DOMAIN_KEYS, DOMAINS, describeError } from '../../api/client'
+import { DOMAIN_KEYS, DOMAINS, describeError, othersOf } from '../../api/client'
 import type { DomainKey } from '../../api/client'
 import { checkToken, revokeToken } from '../../api/tokens'
 import type { RevokeResponse } from '../../api/tokens'
@@ -24,7 +24,12 @@ interface After {
 
 const NO_ACTION = ''
 const OUTSIDE = 'admin:delete'
-const LANE_Y: Record<DomainKey, number> = { a: 96, b: 322 }
+// One lane per domain, in config order. Two domains keep the original spacing.
+const LANE_GAP = DOMAIN_KEYS.length === 2 ? 226 : 160
+const LANE_Y: Record<DomainKey, number> = Object.fromEntries(DOMAIN_KEYS.map((k, i) => [k, 96 + i * LANE_GAP]))
+const LAST_Y = 96 + (DOMAIN_KEYS.length - 1) * LANE_GAP
+const MID_Y = (96 + LAST_Y) / 2
+const DIAGRAM_H = LAST_Y + 88
 const GX = (i: number) => 262 + i * 98
 const GATE_R = 23
 
@@ -101,7 +106,7 @@ function Lane({ d, result, issuer, version }: { d: DomainKey; result: Verificati
               initial={{ scale: 0.6, opacity: 0.4 }}
               animate={{ scale: 1, opacity: st === 'skipped' ? 0.45 : 1 }}
               transition={{ type: 'spring', stiffness: 420, damping: 20, delay: (i + 1) * 0.1 }}
-              style={{ transformOrigin: `${GX(i)}px ${y}px`, filter: st === 'pass' || st === 'fail' ? `drop-shadow(0 0 9px ${col})` : undefined }}
+              style={{ transformOrigin: `${GX(i)}px ${y}px` }}
             >
               <title>{step ? `${STEP_LABELS[name]}: ${step.detail}` : STEP_LABELS[name]}</title>
             </motion.circle>
@@ -135,7 +140,7 @@ function Lane({ d, result, issuer, version }: { d: DomainKey; result: Verificati
         initial={{ scale: 0.5 }}
         animate={{ scale: 1 }}
         transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.85 }}
-        style={{ transformOrigin: `940px ${y}px`, filter: verdict === 'idle' ? undefined : `drop-shadow(0 0 14px ${vcol})` }}
+        style={{ transformOrigin: `940px ${y}px` }}
       />
       <text x={940} y={y + 4} textAnchor="middle" fontSize={11} fontWeight={800} fill={vcol}>
         {verdict === 'ok' ? 'Accepts' : verdict === 'bad' ? 'Refuses' : '…'}
@@ -160,16 +165,26 @@ function Diagram({
   after: After | null
   version: string
 }) {
-  const issuer: DomainKey = issued?.domain ?? 'a'
-  const peer: DomainKey = issuer === 'a' ? 'b' : 'a'
-  const delivered = after?.revoke.propagation[0]
-  // Labels hang under each gate, so the notice leaves the issuer lane below them and enters the peer lane from above.
-  const sig =
-    issuer === 'a'
-      ? { from: { x: GX(6), y: LANE_Y.a + 68 }, to: { x: GX(6), y: LANE_Y.b - GATE_R - 3 } }
-      : { from: { x: GX(6), y: LANE_Y.b - GATE_R - 3 }, to: { x: GX(6), y: LANE_Y.a + 68 } }
+  const issuer: DomainKey = issued?.domain ?? DOMAIN_KEYS[0]
+  const peers = othersOf(issuer)
+  // Labels hang under each gate, so a notice leaves the issuer lane below them
+  // when it goes down and above them when it goes up, and enters each peer
+  // lane from the side facing the issuer.
+  const notices = peers.map((peer, j) => {
+    const down = LANE_Y[peer] > LANE_Y[issuer]
+    const x = GX(6) + (j - (peers.length - 1) / 2) * 14
+    return {
+      peer,
+      from: { x, y: down ? LANE_Y[issuer] + 68 : LANE_Y[issuer] - GATE_R - 3 },
+      to: { x, y: down ? LANE_Y[peer] - GATE_R - 3 : LANE_Y[peer] + 68 },
+      delivered: after?.revoke.propagation.find((q) => q.peer === DOMAINS[peer].id),
+    }
+  })
+  const nearest = [...peers].sort((x, y) => Math.abs(LANE_Y[x] - LANE_Y[issuer]) - Math.abs(LANE_Y[y] - LANE_Y[issuer]))[0]
+  const labelY = (LANE_Y[issuer] + LANE_Y[nearest]) / 2 - 3
+  const sent = after?.revoke.propagation ?? []
   return (
-    <svg viewBox="0 0 1000 410" className="h-auto w-full" role="img" aria-label="A token passing seven checks at each domain">
+    <svg viewBox={`0 0 1000 ${DIAGRAM_H}`} className="h-auto w-full" role="img" aria-label="A token passing seven checks at each domain">
       <defs>
         <marker id="pipe-arrow" viewBox="0 0 10 10" refX={8} refY={5} markerWidth={7} markerHeight={7} orient="auto">
           <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-bad)" />
@@ -180,46 +195,51 @@ function Diagram({
       </defs>
 
       {/* where the token starts */}
-      <motion.circle cx={64} cy={209} r={44} fill={`color-mix(in srgb, ${DOMAINS[issuer].color} 14%, var(--color-panel))`} stroke={DOMAINS[issuer].color} strokeWidth={3} style={{ filter: `drop-shadow(0 0 16px ${DOMAINS[issuer].color})` }} animate={{ opacity: issued ? 1 : 0.5 }} />
-      <text x={64} y={206} textAnchor="middle" fontSize={13} fontWeight={800} fill={DOMAINS[issuer].color}>
+      <motion.circle cx={64} cy={MID_Y} r={44} fill={`color-mix(in srgb, ${DOMAINS[issuer].color} 14%, var(--color-panel))`} stroke={DOMAINS[issuer].color} strokeWidth={3} animate={{ opacity: issued ? 1 : 0.5 }} />
+      <text x={64} y={MID_Y - 3} textAnchor="middle" fontSize={13} fontWeight={800} fill={DOMAINS[issuer].color}>
         {issued ? DOMAINS[issuer].label : 'Issuer'}
       </text>
-      <text x={64} y={223} textAnchor="middle" fontSize={10} fill="var(--color-dim)">
+      <text x={64} y={MID_Y + 14} textAnchor="middle" fontSize={10} fill="var(--color-dim)">
         {issued ? issued.role : 'no token yet'}
       </text>
       {issued && (
-        <text x={64} y={272} textAnchor="middle" fontSize={10} fill="var(--color-faint)" fontFamily="ui-monospace, monospace">
+        <text x={64} y={MID_Y + 63} textAnchor="middle" fontSize={10} fill="var(--color-faint)" fontFamily="ui-monospace, monospace">
           {shortId(issued.token.jti)}
         </text>
       )}
       {DOMAIN_KEYS.map((d) => (
-        <path key={d} d={`M 106 ${d === 'a' ? 196 : 222} C 150 ${d === 'a' ? 150 : 270}, 150 ${LANE_Y[d]}, 186 ${LANE_Y[d]}`} fill="none" stroke={issued ? 'var(--color-tokens)' : 'var(--color-faint)'} strokeWidth={2} strokeDasharray="5 6" strokeOpacity={issued ? 0.85 : 0.35} className={issued ? 'flow-line' : undefined} />
+        <path key={d} d={`M 106 ${MID_Y + Math.sign(LANE_Y[d] - MID_Y) * 13} C 150 ${MID_Y + (LANE_Y[d] - MID_Y) * 0.5}, 150 ${LANE_Y[d]}, 186 ${LANE_Y[d]}`} fill="none" stroke={issued ? 'var(--color-tokens)' : 'var(--color-faint)'} strokeWidth={2} strokeDasharray="5 6" strokeOpacity={issued ? 0.85 : 0.35} className={issued ? 'flow-line' : undefined} />
       ))}
 
-      <Lane d="a" result={results.a} issuer={issuer} version={version} />
-      <Lane d="b" result={results.b} issuer={issuer} version={version} />
+      {DOMAIN_KEYS.map((d) => (
+        <Lane key={d} d={d} result={results[d] ?? null} issuer={issuer} version={version} />
+      ))}
 
-      {/* the revocation notice, from the issuer's last gate to the peer's */}
-      <motion.line
-        key={after ? 'sent' : 'idle'}
-        x1={sig.from.x}
-        y1={sig.from.y}
-        x2={sig.to.x}
-        y2={sig.to.y}
-        stroke={after ? 'var(--color-bad)' : 'var(--color-faint)'}
-        strokeWidth={after ? 3 : 1.6}
-        strokeDasharray={after ? undefined : '3 7'}
-        strokeOpacity={after ? 1 : 0.4}
-        markerEnd={after ? 'url(#pipe-arrow)' : 'url(#pipe-arrow-dim)'}
-        initial={after ? { pathLength: 0 } : false}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-      />
-      <text x={GX(6) - 14} y={206} textAnchor="end" fontSize={12} fontWeight={700} fill={after ? 'var(--color-bad)' : 'var(--color-faint)'}>
-        Revocation notice
+      {/* a revocation notice from the issuer's last gate to every peer's */}
+      {notices.map((n, j) => (
+        <motion.line
+          key={`${n.peer}-${after ? 'sent' : 'idle'}`}
+          x1={n.from.x}
+          y1={n.from.y}
+          x2={n.to.x}
+          y2={n.to.y}
+          stroke={after ? (n.delivered?.status === 'delivered' ? 'var(--color-bad)' : 'var(--color-warn)') : 'var(--color-faint)'}
+          strokeWidth={after ? 3 : 1.6}
+          strokeDasharray={after ? undefined : '3 7'}
+          strokeOpacity={after ? 1 : 0.4}
+          markerEnd={after ? 'url(#pipe-arrow)' : 'url(#pipe-arrow-dim)'}
+          initial={after ? { pathLength: 0 } : false}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.6, delay: 0.3 + j * 0.12 }}
+        />
+      ))}
+      <text x={GX(6) - 14 - (peers.length - 1) * 7} y={labelY} textAnchor="end" fontSize={12} fontWeight={700} fill={after ? 'var(--color-bad)' : 'var(--color-faint)'}>
+        {peers.length === 1 ? 'Revocation notice' : `${peers.length} revocation notices`}
       </text>
-      <text x={GX(6) - 14} y={223} textAnchor="end" fontSize={11} fill="var(--color-dim)">
-        {delivered ? `${delivered.status} · ${ms(delivered.duration_ms)}` : `${DOMAINS[issuer].label} tells ${DOMAINS[peer].label}`}
+      <text x={GX(6) - 14 - (peers.length - 1) * 7} y={labelY + 17} textAnchor="end" fontSize={11} fill="var(--color-dim)">
+        {sent.length
+          ? `${sent.filter((q) => q.status === 'delivered').length} of ${sent.length} delivered, slowest ${ms(Math.max(...sent.map((q) => q.duration_ms)))}`
+          : `${DOMAINS[issuer].label} tells ${peers.length === 1 ? DOMAINS[peers[0]].label : 'every peer'}`}
       </text>
     </svg>
   )
@@ -228,26 +248,12 @@ function Diagram({
 export function RevocationLab({ issued }: { issued: IssuedHere | null }) {
   if (!issued) {
     return (
-      <Panel title="Token pipeline" aside={<span className="text-xs text-dim">Issue a token to send it through the seven checks of both domains.</span>}>
-        <Diagram issued={null} results={{ a: null, b: null }} after={null} version="empty" />
+      <Panel title="Token pipeline" aside={<span className="text-xs text-dim">Issue a token to send it through the seven checks of every domain.</span>}>
+        <Diagram issued={null} results={{}} after={null} version="empty" />
       </Panel>
     )
   }
   return <Lab key={issued.token.jti} issued={issued} />
-}
-
-function useVerdict(d: DomainKey, token: string, action: string, outcome?: Outcome) {
-  const q = useQuery({
-    queryKey: ['lab-verify', token, d, action],
-    queryFn: () => checkToken(d, token, action || null),
-    staleTime: Infinity,
-    gcTime: 0,
-    retry: 0,
-    enabled: !outcome,
-  })
-  const result = outcome ? ('result' in outcome ? outcome.result : null) : (q.data ?? null)
-  const error = outcome ? ('error' in outcome ? outcome.error : null) : q.isError ? describeError(q.error) : null
-  return { result, error }
 }
 
 function Lab({ issued }: { issued: IssuedHere }) {
@@ -263,8 +269,26 @@ function Lab({ issued }: { issued: IssuedHere }) {
     return () => window.clearInterval(id)
   }, [])
 
-  const a = useVerdict('a', token.token, action, after?.outcomes.a)
-  const b = useVerdict('b', token.token, action, after?.outcomes.b)
+  // One check per domain, however many there are; after a revoke the fresh
+  // outcomes replace the cached ones.
+  const checks = useQueries({
+    queries: DOMAIN_KEYS.map((d) => ({
+      queryKey: ['lab-verify', token.token, d, action],
+      queryFn: () => checkToken(d, token.token, action || null),
+      staleTime: Infinity,
+      gcTime: 0,
+      retry: 0,
+      enabled: !after,
+    })),
+  })
+  const verdicts: Record<DomainKey, { result: VerificationResult | null; error: string | null }> = Object.fromEntries(
+    DOMAIN_KEYS.map((d, i) => {
+      const o = after?.outcomes[d]
+      if (o) return [d, { result: 'result' in o ? o.result : null, error: 'error' in o ? o.error : null }]
+      const q = checks[i]
+      return [d, { result: q.data ?? null, error: q.isError ? describeError(q.error) : null }]
+    }),
+  )
   const actions = (token.claims.permitted_actions as string[] | undefined) ?? []
 
   const run = useMutation({
@@ -290,10 +314,12 @@ function Lab({ issued }: { issued: IssuedHere }) {
     },
   })
 
-  const peer: DomainKey = domain === 'a' ? 'b' : 'a'
-  const peerOutcome = after?.outcomes[peer]
-  const refusedAt = peerOutcome && 'result' in peerOutcome && peerOutcome.result.reason_code === 'TOKEN_REVOKED' ? peerOutcome.at : null
-  const errors = [a.error, b.error].filter(Boolean)
+  const peers = othersOf(domain)
+  const refusedAt = (peer: DomainKey) => {
+    const o = after?.outcomes[peer]
+    return o && 'result' in o && o.result.reason_code === 'TOKEN_REVOKED' ? o.at : null
+  }
+  const errors = DOMAIN_KEYS.map((d) => verdicts[d].error).filter(Boolean)
 
   async function copy() {
     try {
@@ -323,13 +349,13 @@ function Lab({ issued }: { issued: IssuedHere }) {
         </div>
       }
     >
-      <Diagram issued={issued} results={{ a: a.result, b: b.result }} after={after} version={`${action}-${after ? 'after' : 'before'}`} />
+      <Diagram issued={issued} results={Object.fromEntries(DOMAIN_KEYS.map((d) => [d, verdicts[d].result]))} after={after} version={`${action}-${after ? 'after' : 'before'}`} />
       {errors.length > 0 && <p className="mt-2 text-sm text-bad">{errors[0]}</p>}
 
       <div className="mt-4 space-y-4 border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex flex-wrap items-center gap-2 text-xs text-dim">
-            Ask both domains to allow
+            Ask every domain to allow
             <select className="rounded-lg border border-line bg-raised px-2 py-1.5 text-sm text-fg" value={action} disabled={run.isPending || after !== null} onChange={(e) => setAction(e.target.value)}>
               <option value={NO_ACTION}>no particular action</option>
               {actions.map((x) => (
@@ -352,13 +378,23 @@ function Lab({ issued }: { issued: IssuedHere }) {
               <Ban size={16} /> Revoked at {DOMAINS[domain].label}
               {after.revoke.already_revoked && <span className="text-xs font-normal text-dim">(it was already revoked)</span>}
             </p>
-            {refusedAt !== null ? (
-              <p>
-                {DOMAINS[peer].label} refused the token <span className="font-mono">{ms(refusedAt)}</span> after you pressed Revoke. The revoke call itself took <span className="font-mono">{ms(after.revokeMs)}</span>.
-              </p>
-            ) : (
-              <p className="text-warn">{DOMAINS[peer].label} did not report TOKEN_REVOKED. It may be unreachable, or it never accepted the token.</p>
-            )}
+            <p>
+              The revoke call took <span className="font-mono">{ms(after.revokeMs)}</span>.
+            </p>
+            <ul className="space-y-0.5">
+              {peers.map((peer) => {
+                const at = refusedAt(peer)
+                return at !== null ? (
+                  <li key={peer}>
+                    <span style={{ color: DOMAINS[peer].color }}>{DOMAINS[peer].label}</span> refused the token <span className="font-mono">{ms(at)}</span> after you pressed Revoke.
+                  </li>
+                ) : (
+                  <li key={peer} className="text-warn">
+                    {DOMAINS[peer].label} did not report TOKEN_REVOKED. It may be unreachable, or the token was never meant for it.
+                  </li>
+                )
+              })}
+            </ul>
             <ul className="space-y-1">
               {after.revoke.propagation.map((p) => (
                 <li key={p.peer} className="flex flex-wrap items-center gap-2 text-xs">

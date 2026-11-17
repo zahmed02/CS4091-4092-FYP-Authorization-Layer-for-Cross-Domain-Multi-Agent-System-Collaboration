@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Ban } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DOMAIN_KEYS, DOMAINS, describeError } from '../../api/client'
 import type { DomainKey } from '../../api/client'
-import { revokeToken, useTokenLedger } from '../../api/tokens'
+import { usePerDomain } from '../../api/queries'
+import { ledgerQuery, revokeToken } from '../../api/tokens'
 import type { RevokeResponse, TokenSummary } from '../../api/tokens'
 import { cn } from '../../lib/cn'
 import { clock, countdown, ms, shortId } from '../../lib/format'
@@ -36,8 +37,7 @@ function pack(rows: Row[]): { row: Row; track: number }[] {
 }
 
 export function Ledger() {
-  const a = useTokenLedger('a')
-  const b = useTokenLedger('b')
+  const ledgers = usePerDomain(ledgerQuery)
   const qc = useQueryClient()
   const [now, setNow] = useState(() => Date.now())
   const [range, setRange] = useState(RANGES[1].ms)
@@ -53,17 +53,18 @@ export function Ledger() {
   const x = (t: number) => ((t - start) / (end - start)) * 100
   const clampPct = (p: number) => Math.min(100, Math.max(0, p))
 
-  const lanes = useMemo(() => {
+  // start/end move every second, so this is recomputed each tick anyway.
+  const lanes = (() => {
     const out = {} as Record<DomainKey, { row: Row; track: number }[]>
     for (const k of DOMAIN_KEYS) {
-      const data = (k === 'a' ? a.data : b.data) ?? []
+      const data = ledgers[k].data ?? []
       const rows = data
         .map((t) => ({ ...t, domain: k }) as Row)
         .filter((t) => new Date(t.expires_at).getTime() > start && new Date(t.issued_at).getTime() < end)
       out[k] = pack(rows)
     }
     return out
-  }, [a.data, b.data, start, end])
+  })()
 
   const statusOf = (r: Row): Status => (r.revoked ? 'revoked' : new Date(r.expires_at).getTime() <= now ? 'expired' : 'active')
 
@@ -78,8 +79,8 @@ export function Ledger() {
   })
 
   const ticks = Array.from({ length: 6 }, (_, i) => start + ((end - start) * i) / 5)
-  const total = lanes.a.length + lanes.b.length
-  const failed = DOMAIN_KEYS.filter((k) => (k === 'a' ? a : b).isError)
+  const total = DOMAIN_KEYS.reduce((n, k) => n + lanes[k].length, 0)
+  const failed = DOMAIN_KEYS.filter((k) => ledgers[k].isError)
   const live = picked ? statusOf(picked) : null
 
   return (
@@ -137,7 +138,6 @@ export function Ledger() {
                           st === 'revoked'
                             ? `linear-gradient(90deg, color-mix(in srgb, ${col} 30%, transparent) ${((liveRight - left) / Math.max(0.01, fullRight - left)) * 100}%, repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, ${col} 18%, transparent) 5px 7px) 0)`
                             : `color-mix(in srgb, ${col} ${st === 'active' ? 22 : 10}%, transparent)`,
-                        boxShadow: sel ? `0 0 14px -2px ${col}` : undefined,
                       }}
                     >
                       <span className="shrink-0 px-1.5" style={{ color: col }}>

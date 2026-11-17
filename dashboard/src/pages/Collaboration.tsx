@@ -11,6 +11,7 @@ import { PresenterBar } from '../components/mission/PresenterBar'
 import { ResultPanel } from '../components/mission/ResultPanel'
 import { TokenDialog } from '../components/TokenDialog'
 import { roleMeta } from '../lib/roles'
+import { SwarmView } from '../components/mission/SwarmView'
 import { useScenario } from '../store/scenario'
 import { Panel } from '../ui/Panel'
 import { deriveRun } from '../utils/derive'
@@ -49,8 +50,12 @@ export function Collaboration() {
   const view = useMemo(() => deriveRun(s.events, s.waiting), [s.events, s.waiting])
   const [inspect, setInspect] = useState<TokenInfo | null>(null)
   const live = s.status === 'running' && !s.replay
+  const swarm = s.scenario === 'swarm'
+  // In a swarm every agent reports each state change; the log and narration
+  // keep to the phases, and the swarm view shows the agents themselves.
+  const logEvents = useMemo(() => (swarm ? s.events.filter((e) => e.kind !== 'agent') : s.events), [swarm, s.events])
 
-  const last = s.events[s.events.length - 1]
+  const last = logEvents[logEvents.length - 1]
   const narration = s.waiting
     ? `Paused. Next step: ${s.waiting}. Press Next step to continue.`
     : view.thinking
@@ -58,7 +63,7 @@ export function Collaboration() {
       : last
         ? last.kind === 'stage' || last.kind === 'verdict' || last.kind === 'done' || last.kind === 'abort' || last.kind === 'revoke'
           ? last.message
-          : (s.events.findLast((e) => e.kind === 'verdict' || e.kind === 'stage')?.message ?? last.message)
+          : (logEvents.findLast((e) => e.kind === 'verdict' || e.kind === 'stage')?.message ?? last.message)
         : 'Choose a scenario and press Run. Each agent appears when its domain gives it a token.'
 
   return (
@@ -70,18 +75,24 @@ export function Collaboration() {
         </p>
       )}
       <Narration text={narration} paused={!!s.waiting} />
-      <Panel
-        title="Agents across both domains"
-        icon={<Sparkles size={16} />}
-        glow={live}
-        aside={<span className="text-xs text-dim">Select Revoke on an agent to cut its access while it works</span>}
-      >
-        <AgentMap view={view} live={live} onRevoke={(r) => void s.revoke(r)} onInspect={setInspect} />
-      </Panel>
-      <Lifecycle view={view} live={live} startedAt={s.startedAt} />
-      <LiveCharts view={view} />
+      {swarm ? (
+        <SwarmView events={s.events} live={live} onRevokeTeam={(t) => void s.revoke(t)} />
+      ) : (
+        <>
+          <Panel
+            title="Agents across both domains"
+            icon={<Sparkles size={16} />}
+            glow={live}
+            aside={<span className="text-xs text-dim">Select Revoke on an agent to cut its access while it works</span>}
+          >
+            <AgentMap view={view} live={live} onRevoke={(r) => void s.revoke(r)} onInspect={setInspect} />
+          </Panel>
+          <Lifecycle view={view} live={live} startedAt={s.startedAt} />
+          <LiveCharts view={view} />
+        </>
+      )}
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
-        <EventLog events={s.events} view={view} startedAt={s.startedAt} onInspect={setInspect} />
+        <EventLog events={logEvents} view={view} startedAt={s.startedAt} onInspect={setInspect} />
         <div className="space-y-6">
           <ResultPanel view={view} />
           <History />

@@ -57,7 +57,7 @@ function AgentNode({
     height: `${NODE_H}%`,
     borderColor: `color-mix(in srgb, ${color} ${active ? 85 : 45}%, transparent)`,
     boxShadow: active
-      ? `0 0 0 1px color-mix(in srgb, ${color} 50%, transparent), 0 0 38px -6px ${color}`
+      ? `0 0 0 1px color-mix(in srgb, ${color} 60%, transparent)`
       : `0 0 0 0 transparent`,
     background: `linear-gradient(160deg, color-mix(in srgb, ${color} 12%, var(--color-panel)), var(--color-panel) 65%)`,
   }
@@ -133,7 +133,7 @@ function AgentNode({
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => onRevoke(agent.role)}
-            className="flex items-center gap-1.5 rounded-md border border-bad/50 bg-bad/10 px-2.5 py-1 text-[11px] font-bold text-bad transition hover:bg-bad/25 hover:shadow-[0_0_16px_-4px_var(--color-bad)]"
+            className="flex items-center gap-1.5 rounded-md border border-bad/50 bg-bad/10 px-2.5 py-1 text-[11px] font-bold text-bad transition hover:bg-bad/25"
           >
             <Ban size={12} /> Revoke
           </motion.button>
@@ -158,7 +158,7 @@ function Gate({ d, result }: { d: DomainKey; result: boolean | null }) {
         animate={{ scale: 1 }}
         transition={{ type: 'spring', stiffness: 500, damping: 18 }}
         className="flex h-9 w-9 items-center justify-center rounded-full border bg-panel"
-        style={{ color, borderColor: color, boxShadow: result === null ? 'none' : `0 0 22px -2px ${color}` }}
+        style={{ color, borderColor: color }}
       >
         {result === false ? <X size={17} /> : result ? <Check size={17} /> : <ShieldCheck size={17} />}
       </motion.span>
@@ -207,7 +207,6 @@ function FlowLayer({ view }: { view: RunView }) {
             className="pointer-events-none absolute z-20 -ml-2 -mt-2 h-4 w-4 rounded-full"
             style={{
               background: latest.accepted ? 'var(--color-ok)' : 'var(--color-bad)',
-              boxShadow: `0 0 18px 4px ${latest.accepted ? 'var(--color-ok)' : 'var(--color-bad)'}`,
             }}
             initial={{ left: `${pos(latest).x1}%`, top: `${pos(latest).y1}%`, opacity: 1 }}
             animate={{ left: `${pos(latest).x2}%`, top: `${pos(latest).y2}%`, opacity: [1, 1, 0] }}
@@ -260,7 +259,6 @@ export function AgentMap({
                 width: '40%',
                 borderColor: `color-mix(in srgb, ${meta.color} 38%, transparent)`,
                 background: `linear-gradient(180deg, color-mix(in srgb, ${meta.color} 7%, transparent), transparent 55%)`,
-                boxShadow: `inset 0 0 60px -30px ${meta.color}`,
               }}
             >
               <p className="px-5 pt-3 text-xs font-extrabold" style={{ color: meta.color }}>

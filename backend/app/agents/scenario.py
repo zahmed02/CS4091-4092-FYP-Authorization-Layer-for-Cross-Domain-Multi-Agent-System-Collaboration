@@ -2,13 +2,15 @@
 dashboard (scenarios router). Every step is reported as a structured event, so
 both front ends show the same thing.
 
-Scenarios: normal, revoke, scope, expired (two agents) and team (four agents).
+Scenarios: normal, revoke, scope, expired (two agents), team (four agents)
+and swarm (many agents, 2 to 200, organised in teams).
 Pacing, step mode and live revocation come from the Control object."""
 
 from __future__ import annotations
 
 import asyncio
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -16,7 +18,7 @@ from typing import Any
 from dotenv import dotenv_values
 
 from app.agents import llm, prompts
-from app.agents.client import ENV_DIR, DomainClient, Reply
+from app.agents.client import ENV_DIR, DomainClient, Reply, discover_domains
 from app.agents.researcher import TOPIC, ResearcherAgent
 from app.agents.runtime import (
     ACTIONS,
@@ -42,7 +44,7 @@ __all__ = [
     "load_groq_key",
 ]
 
-SCENARIOS = ("normal", "revoke", "scope", "expired", "team")
+SCENARIOS = ("normal", "revoke", "scope", "expired", "team", "swarm")
 FOCUS = "authorization, token verification and revocation across trust domains"
 FACT_COUNT = 4
 EXPIRY_TTL_S = 3
@@ -74,10 +76,13 @@ class Ctx:
     topic: str
     tokens: dict[str, TokenRec] = field(default_factory=dict)
     revoked_live: bool = False
+    # Domains beyond A and B (C, D, ...). Only the swarm uses them; the
+    # two-to-four-agent stories are told between A and B.
+    extra: dict[str, DomainClient] = field(default_factory=dict)
 
     @property
     def clients(self) -> dict[str, DomainClient]:
-        return {"domain-a": self.a, "domain-b": self.b}
+        return {"domain-a": self.a, "domain-b": self.b, **self.extra}
 
     async def step(self, label: str) -> None:
         """Pause as the presenter wants, then apply any pending revocation."""
@@ -607,6 +612,243 @@ async def _team(ctx: Ctx) -> Outcome:
     return Outcome(0, text)
 
 
+# --- swarm: many agents at once ---------------------------------------------
+
+SWARM_TEAM_SIZE = 10
+SWARM_RATE_PER_S = 25.0  # agent arrivals per second, near the proposal's 20/s
+SWARM_CONCURRENCY = 32  # requests in flight at once, like a real fleet
+SWARM_MAX = 200
+
+
+@dataclass
+class SwarmAgent:
+    id: str
+    home: str
+    target: str
+    team: str
+    jti: str = ""
+    token: str = ""
+    stage: str = "new"
+    revoked: bool = False
+
+
+def _p(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    s = sorted(values)
+    return round(s[min(len(s) - 1, int(q * len(s)))], 1)
+
+
+async def _swarm(ctx: Ctx, n: int, revoke_team: bool) -> Outcome:
+    """n agents spread evenly over every domain, in teams of ten. Domains form a
+    ring: each domain's agents join the next domain's task (with two domains,
+    A's agents work in B and B's in A) and then contribute to it. Optionally
+    one team is revoked mid-task: its agents must be refused while the rest
+    carry on.
+
+    Events are compact on purpose: one "agent" event per state change, so a
+    hundred agents stay cheap to stream and to draw."""
+    rep = ctx.rep
+    n = max(2, min(SWARM_MAX, n))
+    agents: list[SwarmAgent] = []
+    ring = list(ctx.clients)  # domain ids, A and B first, then any others
+    for i in range(n):
+        h = i % len(ring)
+        home = ring[h]
+        k = i // len(ring)  # index within its own domain
+        agents.append(
+            SwarmAgent(
+                id=f"agent-{i + 1:03d}",
+                home=home,
+                target=ring[(h + 1) % len(ring)],
+                team=f"{home.removeprefix('domain-')}-team-{k // SWARM_TEAM_SIZE + 1}",
+            )
+        )
+    by_team: dict[str, list[SwarmAgent]] = {}
+    for ag in agents:
+        by_team.setdefault(ag.team, []).append(ag)
+    sem = asyncio.Semaphore(SWARM_CONCURRENCY)
+    revoke_lock = asyncio.Lock()
+
+    def emit(ag: SwarmAgent, stage: str, **extra: Any) -> None:
+        ag.stage = stage
+        rep.emit(
+            f"{ag.id}@{ag.home}",
+            "agent",
+            f"{ag.id} ({ag.team}) {stage}",
+            agent=ag.id,
+            domain=ag.home,
+            target=ag.target,
+            team=ag.team,
+            stage=stage,
+            **extra,
+        )
+
+    def verdict(ag: SwarmAgent, r: Reply, ok_stage: str, what: str) -> bool:
+        if r.ok:
+            emit(
+                ag,
+                ok_stage,
+                ok=True,
+                what=what,
+                round_trip_ms=round(r.elapsed_ms, 1),
+                verification_ms=r.body.get("verification_ms"),
+            )
+            return True
+        code = (r.body.get("error") or {}).get("code")
+        emit(
+            ag,
+            "revoked" if code == "TOKEN_REVOKED" else "refused",
+            ok=False,
+            what=what,
+            code=code,
+            status=r.status,
+            round_trip_ms=round(r.elapsed_ms, 1),
+        )
+        return False
+
+    async def revoke_teams(names: list[str], reason: str, by: str) -> None:
+        """Revoke every token of the named teams at their issuing domain."""
+        async with revoke_lock:
+            for name in names:
+                members = [a for a in by_team.get(name, []) if a.jti and not a.revoked]
+                if not members:
+                    continue
+                home = members[0].home
+                t0 = time.perf_counter()
+                results = await asyncio.gather(
+                    *(ctx.clients[home].revoke(a.jti, reason) for a in members)
+                )
+                for a in members:
+                    a.revoked = True
+                rep.emit(
+                    f"{home} (admin)",
+                    "revoke",
+                    f"REVOKED all {len(members)} tokens of {name} ({by}) "
+                    f"in {(time.perf_counter() - t0) * 1000:.0f} ms",
+                    team=name,
+                    count=len(members),
+                    domain=home,
+                    by=by,
+                    ok=sum(r.ok for r in results),
+                )
+
+    async def live_revokes() -> None:
+        pending = [name for name in ctx.ctl.drain_revokes() if name in by_team]
+        if pending:
+            await revoke_teams(pending, "live: revoked by the controller", "presenter")
+
+    # 1. tokens --------------------------------------------------------------
+    await ctx.step(f"Both domains issue tokens to {n} agents in {len(by_team)} teams")
+    t0 = time.perf_counter()
+    team_ids: dict[str, str] = {}
+    for name, members in by_team.items():
+        team_ids[name] = await ctx.clients[members[0].home].create_team(
+            f"swarm-{name}-{ctx.sfx}"
+        )
+
+    async def issue(ag: SwarmAgent) -> None:
+        try:
+            async with sem:
+                tok = await ctx.clients[ag.home].issue_token(
+                    team_ids[ag.team], "swarm-agent", ACTIONS, [ag.target], ttl=900
+                )
+        except RuntimeError as exc:  # one failed issuance must not end the run
+            emit(
+                ag,
+                "refused",
+                ok=False,
+                what="issue",
+                code="ISSUE_FAILED",
+                detail=str(exc),
+            )
+            return
+        ag.jti, ag.token = tok["jti"], tok["token"]
+        emit(ag, "issued", jti=tok["jti"])
+
+    await asyncio.gather(*(issue(ag) for ag in agents))
+    rep.emit(
+        "orchestrator",
+        "info",
+        f"{n} tokens issued in {time.perf_counter() - t0:.2f}s across {len(by_team)} teams",
+        phase="issue",
+        agents=n,
+        teams=sorted(by_team),
+    )
+
+    # 2. everyone joins the other domain's task -------------------------------
+    await ctx.step(
+        f"{n} agents join the other domain's task, {SWARM_RATE_PER_S:.0f} per second"
+    )
+    t0 = time.perf_counter()
+
+    async def join(i: int, ag: SwarmAgent) -> float | None:
+        await asyncio.sleep(i / SWARM_RATE_PER_S)
+        if not ag.token:
+            return None  # never got a token
+        emit(ag, "joining")
+        async with sem:
+            r = await ctx.clients[ag.target].join(ag.token, ctx.task_id, ag.id, "swarm")
+        return r.elapsed_ms if verdict(ag, r, "joined", "join") else None
+
+    joined = await asyncio.gather(*(join(i, ag) for i, ag in enumerate(agents)))
+    rtts = [ms for ms in joined if ms is not None]
+    rep.emit(
+        "orchestrator",
+        "info",
+        f"{len(rtts)}/{n} agents joined in {time.perf_counter() - t0:.2f}s "
+        f"(round trip p50 {_p(rtts, 0.5)} ms, p95 {_p(rtts, 0.95)} ms)",
+        phase="join",
+        joined=len(rtts),
+        p50_ms=_p(rtts, 0.5),
+        p95_ms=_p(rtts, 0.95),
+    )
+
+    # 3. a whole team loses its access mid-task --------------------------------
+    if revoke_team:
+        first = agents[0].team  # the first team of the first domain
+        home = by_team[first][0].home.removeprefix("domain-").upper()
+        await ctx.step(f"Domain {home} revokes {first} mid-task")
+        await revoke_teams([first], "swarm: team revoked mid-task", "scenario")
+    await live_revokes()
+
+    # 4. everyone contributes; revoked agents must be refused -------------------
+    await ctx.step(f"{n} agents send their work to the other domain")
+    t0 = time.perf_counter()
+
+    async def contribute(i: int, ag: SwarmAgent) -> bool:
+        await asyncio.sleep(i / SWARM_RATE_PER_S)
+        await live_revokes()  # a presenter may cut a team off while this runs
+        if ag.stage != "joined":
+            return False
+        emit(ag, "working")
+        async with sem:
+            r = await ctx.clients[ag.target].contribute(
+                ag.token, ctx.task_id, ag.id, "fact", f"{ag.id} ({ag.team}) reports in."
+            )
+        return verdict(ag, r, "done", "contribute")
+
+    await asyncio.gather(*(contribute(i, ag) for i, ag in enumerate(agents)))
+    done = sum(a.stage == "done" for a in agents)
+    revoked = sum(a.stage == "revoked" for a in agents)
+    refused = sum(a.stage == "refused" for a in agents)
+    leaked = sum(a.revoked and a.stage == "done" for a in agents)
+    rep.emit(
+        "orchestrator",
+        "done" if leaked == 0 else "abort",
+        f"SWARM FINISHED in {rep.elapsed:.2f}s: {done}/{n} agents delivered, "
+        f"{revoked} blocked after revocation, {refused} refused"
+        + (f", {leaked} REVOKED AGENTS GOT THROUGH" if leaked else ""),
+        elapsed_s=round(rep.elapsed, 2),
+        delivered=done,
+        revoked=revoked,
+        refused=refused,
+        leaked=leaked,
+        contribute_s=round(time.perf_counter() - t0, 2),
+    )
+    return Outcome(0 if leaked == 0 else 1)
+
+
 # --- entry point ------------------------------------------------------------
 
 
@@ -620,6 +862,7 @@ async def execute(
     task_id: str | None = None,
     topic: str | None = None,
     control: Control | None = None,
+    agents: int = 100,
 ) -> Outcome:
     if scenario not in SCENARIOS:
         raise ValueError(f"unknown scenario {scenario!r}")
@@ -627,6 +870,12 @@ async def execute(
     ctl = control or Control("fast")
     a = DomainClient("domain-a", url_a, ENV_DIR / "domain-a.env")
     b = DomainClient("domain-b", url_b, ENV_DIR / "domain-b.env")
+    # Any further domains with an env file join the swarm, if they are up.
+    extra: dict[str, DomainClient] = {}
+    if scenario == "swarm":
+        for domain, url, env in discover_domains():
+            if domain not in ("domain-a", "domain-b"):
+                extra[domain] = DomainClient(domain, url, env)
     try:
         if not (await a.health() and await b.health()):
             rep.emit(
@@ -635,6 +884,15 @@ async def execute(
                 "Both backends must be running (ports 9001 and 9002).",
             )
             return Outcome(2)
+        for domain, client in list(extra.items()):
+            if not await client.health():
+                rep.emit(
+                    "orchestrator",
+                    "info",
+                    f"{domain} is not answering; the swarm runs without it.",
+                )
+                await client.aclose()
+                del extra[domain]
 
         sfx = uuid.uuid4().hex[:6]
         task_id = task_id or f"task-{sfx}"
@@ -651,14 +909,18 @@ async def execute(
             pace=ctl.mode,
             llm_model=settings.model if settings.api_key else None,
         )
-        ctx = Ctx(rep, ctl, a, b, task_id, sfx, topic)
+        ctx = Ctx(rep, ctl, a, b, task_id, sfx, topic, extra=extra)
         if scenario == "scope":
             return await _scope(ctx)
         if scenario == "expired":
             return await _expired(ctx)
         if scenario == "team":
             return await _team(ctx)
+        if scenario == "swarm":
+            return await _swarm(ctx, agents, revoke_after > 0)
         return await _pair(ctx, scenario, revoke_after)
     finally:
         await a.aclose()
         await b.aclose()
+        for client in extra.values():
+            await client.aclose()

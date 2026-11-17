@@ -1,35 +1,53 @@
 import axios from 'axios'
 
-export type DomainKey = 'a' | 'b'
+/** A trust domain's short key, e.g. "a". The list comes from domains.json. */
+export type DomainKey = string
 
 export interface DomainMeta {
   key: DomainKey
   id: string
   label: string
+  /** CSS colour; a var(--color-domain-<key>) set from the config below. */
   color: string
+  port: number
+  dbPort?: number
+  redisPort?: number
 }
 
-export const DOMAINS: Record<DomainKey, DomainMeta> = {
-  a: { key: 'a', id: 'domain-a', label: 'Domain A', color: 'var(--color-domain-a)' },
-  b: { key: 'b', id: 'domain-b', label: 'Domain B', color: 'var(--color-domain-b)' },
+const CONFIG = __DOMAINS__
+
+// Expose each domain's colour as a CSS variable, so styles and the 3D scene
+// (which reads computed colours) can use any number of domains.
+if (typeof document !== 'undefined') {
+  for (const d of CONFIG) document.documentElement.style.setProperty(`--color-domain-${d.key}`, d.color)
 }
 
-export const DOMAIN_KEYS: DomainKey[] = ['a', 'b']
+export const DOMAIN_KEYS: DomainKey[] = CONFIG.map((d) => d.key)
+
+export const DOMAINS: Record<DomainKey, DomainMeta> = Object.fromEntries(
+  CONFIG.map((d) => [d.key, { ...d, color: `var(--color-domain-${d.key})` }]),
+)
+
+/** The domain whose backend runs the demo scenarios: the first one listed. */
+export const RUNNER: DomainKey = DOMAIN_KEYS[0]
 
 export function domainById(id: string | null | undefined): DomainMeta | undefined {
   return DOMAIN_KEYS.map((k) => DOMAINS[k]).find((d) => d.id === id)
 }
 
-// Requests go through the Vite dev proxy (see vite.config.ts), which adds the admin key.
-export const api: Record<DomainKey, ReturnType<typeof axios.create>> = {
-  a: axios.create({ baseURL: '/proxy/a/api/v1', timeout: 20000 }),
-  b: axios.create({ baseURL: '/proxy/b/api/v1', timeout: 20000 }),
+/** Every domain except `d`, in config order. */
+export function othersOf(d: DomainKey): DomainKey[] {
+  return DOMAIN_KEYS.filter((k) => k !== d)
 }
 
-export const root: Record<DomainKey, ReturnType<typeof axios.create>> = {
-  a: axios.create({ baseURL: '/proxy/a', timeout: 5000 }),
-  b: axios.create({ baseURL: '/proxy/b', timeout: 5000 }),
-}
+// Requests go through the Vite dev proxy (see vite.config.ts), which adds the admin key.
+export const api: Record<DomainKey, ReturnType<typeof axios.create>> = Object.fromEntries(
+  DOMAIN_KEYS.map((k) => [k, axios.create({ baseURL: `/proxy/${k}/api/v1`, timeout: 20000 })]),
+)
+
+export const root: Record<DomainKey, ReturnType<typeof axios.create>> = Object.fromEntries(
+  DOMAIN_KEYS.map((k) => [k, axios.create({ baseURL: `/proxy/${k}`, timeout: 5000 })]),
+)
 
 export function describeError(err: unknown): string {
   if (axios.isAxiosError(err)) {

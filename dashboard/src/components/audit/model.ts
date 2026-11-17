@@ -1,3 +1,4 @@
+import { othersOf } from '../../api/client'
 import type { DomainKey } from '../../api/client'
 import type { AuditEvent } from '../../api/types'
 import { shortId } from '../../lib/format'
@@ -89,9 +90,11 @@ export function reachTimes(rows: Row[]): Reach[] {
   for (const r of rows) {
     const d = r.detail ?? {}
     if (r.event_type !== 'token_revoked' || d.source !== 'local' || !r.jti) continue
-    const other: DomainKey = r.domain === 'a' ? 'b' : 'a'
-    const p = peer.get(`${other}:${r.jti}`)
-    if (p) out.push({ jti: r.jti, from: r.domain, to: other, ms: Math.max(0, p.ts - r.ts) })
+    // One reach time per peer the notice arrived at, however many domains.
+    for (const other of othersOf(r.domain)) {
+      const p = peer.get(`${other}:${r.jti}`)
+      if (p) out.push({ jti: r.jti, from: r.domain, to: other, ms: Math.max(0, p.ts - r.ts) })
+    }
   }
   return out
 }

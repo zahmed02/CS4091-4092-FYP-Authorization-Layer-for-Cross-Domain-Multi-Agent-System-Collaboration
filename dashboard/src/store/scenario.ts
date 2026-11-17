@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { api, describeError } from '../api/client'
+import { api, describeError, RUNNER } from '../api/client'
 import { isLiveOpen } from '../live/store'
 import type { LiveMessage, LiveRunState } from '../live/types'
 import type { Pace, RunStatus, RunSummary, ScenarioEvent, ScenarioName, ScenarioRun } from '../api/types'
@@ -17,6 +17,8 @@ interface ReplayState {
 interface ScenarioState {
   scenario: ScenarioName
   revokeAfter: number
+  /** swarm only: how many agents take part */
+  agents: number
   topic: string
   pace: Pace
   runId: string | null
@@ -29,6 +31,7 @@ interface ScenarioState {
   replay: ReplayState | null
   setScenario: (s: ScenarioName) => void
   setRevokeAfter: (n: number) => void
+  setAgents: (n: number) => void
   setTopic: (t: string) => void
   setPace: (p: Pace) => Promise<void>
   start: () => Promise<void>
@@ -52,6 +55,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const lastSeq = (events: ScenarioEvent[]) => (events.length ? events[events.length - 1].seq : -1)
 let syncing: Promise<void> | null = null
 
+// Pushed run events are applied in small batches: a 100-agent swarm emits
+// several hundred in a few seconds, and one store update per event would
+// re-render the page for each of them.
+const FLUSH_MS = 100
+let inbox: { ev: ScenarioEvent; state: LiveRunState }[] = []
+let inboxTimer: ReturnType<typeof setTimeout> | null = null
+
 function stateFields(st: LiveRunState) {
   return { status: st.status, exitCode: st.exit_code, error: st.error, waiting: st.waiting, pace: st.mode }
 }
@@ -63,8 +73,8 @@ function stateFields(st: LiveRunState) {
  */
 async function follow(gen: number, get: () => ScenarioState) {
   while (gen === generation && get().status === 'running' && !get().replay) {
-    if (!isLiveOpen('a')) await get().syncRun()
-    await sleep(isLiveOpen('a') ? 1000 : 300)
+    if (!isLiveOpen(RUNNER)) await get().syncRun()
+    await sleep(isLiveOpen(RUNNER) ? 1000 : 300)
   }
 }
 
@@ -77,6 +87,7 @@ function stopTimer() {
 export const useScenario = create<ScenarioState>((set, get) => ({
   scenario: 'team',
   revokeAfter: 1,
+  agents: 100,
   topic: '',
   pace: 'slow',
   runId: null,
@@ -89,6 +100,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
   replay: null,
   setScenario: (scenario) => set({ scenario }),
   setRevokeAfter: (revokeAfter) => set({ revokeAfter }),
+  setAgents: (agents) => set({ agents }),
   setTopic: (topic) => set({ topic }),
 
   setPace: async (pace) => {
@@ -96,7 +108,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
     const { runId, status, replay } = get()
     if (replay || !runId || status !== 'running') return
     try {
-      await api.a.post(`/scenarios/runs/${runId}/control`, { mode: pace })
+      await api[RUNNER].post(`/scenarios/runs/${runId}/control`, { mode: pace })
     } catch (err) {
       set({ error: describeError(err) })
     }
@@ -106,7 +118,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
     const { runId, status } = get()
     if (!runId || status !== 'running') return
     try {
-      await api.a.post(`/scenarios/runs/${runId}/next`)
+      await api[RUNNER].post(`/scenarios/runs/${runId}/next`)
       set({ waiting: null })
     } catch (err) {
       set({ error: describeError(err) })
@@ -117,7 +129,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
     const { runId, status } = get()
     if (!runId || status !== 'running') return
     try {
-      await api.a.post(`/scenarios/runs/${runId}/revoke`, { role })
+      await api[RUNNER].post(`/scenarios/runs/${runId}/revoke`, { role })
     } catch (err) {
       set({ error: describeError(err) })
     }
@@ -150,11 +162,12 @@ export const useScenario = create<ScenarioState>((set, get) => ({
       waiting: null,
       replay: null,
     })
-    const { scenario, revokeAfter, topic, pace } = get()
+    const { scenario, revokeAfter, topic, pace, agents } = get()
     try {
-      const started = await api.a.post<{ run_id: string }>('/scenarios/run', {
+      const started = await api[RUNNER].post<{ run_id: string }>('/scenarios/run', {
         scenario,
         revoke_after: revokeAfter,
+        agents,
         topic: topic.trim() || null,
         pace,
       })
@@ -176,7 +189,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
     stopTimer()
     set({ status: 'starting', error: null, events: [], waiting: null, replay: null, runId })
     try {
-      const res = await api.a.get<ScenarioRun>(`/scenarios/runs/${runId}`)
+      const res = await api[RUNNER].get<ScenarioRun>(`/scenarios/runs/${runId}`)
       if (gen !== generation) return
       const all = res.data.events
       const duration = all.length ? all[all.length - 1].t : 0
@@ -215,7 +228,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
   adoptActive: async () => {
     if (get().status !== 'idle' || get().runId) return
     try {
-      const res = await api.a.get<{ runs: RunSummary[] }>('/scenarios/runs')
+      const res = await api[RUNNER].get<{ runs: RunSummary[] }>('/scenarios/runs')
       const live = res.data.runs.find((r) => r.status === 'running')
       if (!live || get().status !== 'idle' || get().runId) return
       const gen = ++generation
@@ -244,7 +257,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
       const { runId, replay, status } = get()
       if (!runId || replay || status === 'idle' || status === 'starting') return
       try {
-        const res = await api.a.get<ScenarioRun>(`/scenarios/runs/${runId}`, {
+        const res = await api[RUNNER].get<ScenarioRun>(`/scenarios/runs/${runId}`, {
           params: { after: lastSeq(get().events) },
         })
         if (gen !== generation || get().runId !== runId) return
@@ -262,7 +275,7 @@ export const useScenario = create<ScenarioState>((set, get) => ({
           }
         })
       } catch (err) {
-        if (gen === generation && !isLiveOpen('a')) set({ error: describeError(err) })
+        if (gen === generation && !isLiveOpen(RUNNER)) set({ error: describeError(err) })
       }
     })().finally(() => {
       syncing = null
@@ -297,14 +310,25 @@ export const useScenario = create<ScenarioState>((set, get) => ({
     if (msg.data.run_id !== s.runId) return
     const st = msg.data.state
     if (msg.type === 'scenario.event') {
-      const ev = msg.data.event
-      const last = lastSeq(s.events)
-      if (ev.seq <= last) return
-      if (ev.seq > last + 1) {
-        void get().syncRun() // a gap: something was missed, fetch the range
-        return
-      }
-      set({ events: [...s.events, ev], ...stateFields(st) })
+      inbox.push({ ev: msg.data.event, state: st })
+      inboxTimer ??= setTimeout(() => {
+        inboxTimer = null
+        const batch = inbox.sort((x, y) => x.ev.seq - y.ev.seq)
+        inbox = []
+        const cur = get()
+        let last = lastSeq(cur.events)
+        const fresh: ScenarioEvent[] = []
+        for (const { ev } of batch) {
+          if (ev.seq <= last) continue
+          if (ev.seq > last + 1) break // a gap: fetch the missing range instead
+          fresh.push(ev)
+          last = ev.seq
+        }
+        if (fresh.length) {
+          set({ events: [...cur.events, ...fresh], ...stateFields(batch[batch.length - 1].state) })
+        }
+        if (batch.length && batch[batch.length - 1].ev.seq > last) void get().syncRun()
+      }, FLUSH_MS)
       return
     }
     set(stateFields(st))

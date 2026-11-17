@@ -19,7 +19,7 @@ export function Modal({ open, onOpenChange, title, description, children }: Moda
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"
+                className="fixed inset-0 z-40 bg-black/65"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}

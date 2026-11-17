@@ -2,7 +2,7 @@ import * as Tabs from '@radix-ui/react-tabs'
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import { DOMAIN_KEYS, DOMAINS, domainById } from '../api/client'
+import { DOMAIN_KEYS, DOMAINS, domainById, othersOf } from '../api/client'
 import type { DomainKey } from '../api/client'
 import { verifyToken } from '../api/queries'
 import { cn } from '../lib/cn'
@@ -41,7 +41,7 @@ function Result({ token, domain, nonce }: { token: TokenInfo; domain: DomainKey;
 }
 
 function Body({ token }: { token: TokenInfo }) {
-  const [domain, setDomain] = useState<DomainKey>(domainById(token.audience[0])?.key ?? 'b')
+  const [domain, setDomain] = useState<DomainKey>(domainById(token.audience[0])?.key ?? othersOf(token.issuer)[0])
   const [nonce, setNonce] = useState(0)
   return (
     <Tabs.Root value={domain} onValueChange={(v) => setDomain(v as DomainKey)}>

@@ -17,19 +17,19 @@ export function Panel({
   className?: string
   /** Outline colour. Defaults to the section accent. */
   color?: string
-  /** A soft halo, used for the one panel that is currently the focus. */
+  /** A crisp outline, used for the one panel that is currently the focus. */
   glow?: boolean
 }) {
   const c = color ?? 'var(--accent)'
   const style = {
     borderColor: `color-mix(in srgb, ${c} 28%, var(--color-line))`,
     boxShadow: glow
-      ? `0 0 0 1px color-mix(in srgb, ${c} 40%, transparent), 0 0 34px -8px color-mix(in srgb, ${c} 60%, transparent)`
+      ? `0 0 0 1px color-mix(in srgb, ${c} 55%, transparent)`
       : '0 1px 0 0 color-mix(in srgb, white 4%, transparent) inset',
   } as CSSProperties
   return (
     <section
-      className={cn('rounded-2xl border bg-panel/80 backdrop-blur transition-shadow duration-500', className)}
+      className={cn('rounded-2xl border bg-panel/80 transition-shadow duration-500', className)}
       style={style}
     >
       {title && (

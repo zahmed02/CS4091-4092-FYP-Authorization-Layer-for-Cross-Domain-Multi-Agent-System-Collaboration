@@ -93,7 +93,6 @@ export function Lifecycle({
                         style={{
                           left: pct(barFrom),
                           background: `linear-gradient(90deg, color-mix(in srgb, ${color} 35%, transparent), ${color})`,
-                          boxShadow: `0 0 16px -4px ${color}`,
                         }}
                         animate={{ width: `${Math.max(0.6, ((barTo - barFrom) / axisMax) * 100)}%` }}
                         transition={{ ease: 'linear', duration: 0.3 }}
@@ -107,7 +106,6 @@ export function Lifecycle({
                         style={{
                           left: pct(v.t),
                           background: v.accepted ? 'var(--color-ok)' : 'var(--color-bad)',
-                          boxShadow: `0 0 8px ${v.accepted ? 'var(--color-ok)' : 'var(--color-bad)'}`,
                         }}
                       />
                     ))}
@@ -185,7 +183,7 @@ function Marker({
       transition={{ type: 'spring', stiffness: 500, damping: 20 }}
       title={title}
       className="absolute top-1.5 z-10 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border bg-panel"
-      style={{ left: at, color, borderColor: color, boxShadow: `0 0 12px -2px ${color}` }}
+      style={{ left: at, color, borderColor: color }}
     >
       {children}
     </motion.span>

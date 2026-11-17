@@ -1,0 +1,4 @@
+[
+  { "key": "a", "id": "domain-a", "label": "Domain A", "color": "#38bdf8", "port": 9001, "dbPort": 5432, "redisPort": 6379 },
+  { "key": "b", "id": "domain-b", "label": "Domain B", "color": "#a78bfa", "port": 9002, "dbPort": 5433, "redisPort": 6380 }
+]

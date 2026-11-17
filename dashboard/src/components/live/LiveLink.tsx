@@ -266,7 +266,7 @@ export function LiveLink() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        title="Live WebSocket links to both trust domains"
+        title={`Live WebSocket links to the ${DOMAIN_KEYS.length} trust domains`}
         className={cn(
           'flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors',
           state === 'open' ? 'border-ok/30 bg-ok/[0.06]' : state === 'denied' ? 'border-bad/40 bg-bad/10' : state === 'connecting' ? 'border-line bg-raised/70' : 'border-warn/40 bg-warn/10',
@@ -296,7 +296,7 @@ export function LiveLink() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute left-0 top-[calc(100%+8px)] z-40 w-[min(360px,calc(100vw-32px))] origin-top-left overflow-hidden rounded-2xl border border-line bg-panel/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
+            className="absolute left-0 top-[calc(100%+8px)] z-40 w-[min(360px,calc(100vw-32px))] origin-top-left overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
               <p className="flex items-center gap-2 text-sm font-extrabold">
