@@ -15,7 +15,7 @@ from typing import Any
 
 from dotenv import dotenv_values
 
-from app.agents import llm, prompts
+from app.agents import crew, llm, prompts
 from app.agents.client import ENV_DIR, DomainClient, Reply
 from app.agents.researcher import TOPIC, ResearcherAgent
 from app.agents.runtime import (
@@ -156,6 +156,7 @@ class Ctx:
         *,
         web_search: bool = False,
         offline_user: str | None = None,
+        persona: str | None = None,
     ) -> tuple[str | None, str]:
         """One LLM call with its token use reported; falls back when the model
         is unavailable. Returns (text, mode)."""
@@ -178,24 +179,48 @@ class Ctx:
             phase="start",
         )
         searched = web_search
-        try:
+        framework = ""
+        res: llm.LlmResult | None = None
+        if persona and crew.active() and settings.api_key:
             try:
-                res = await llm.complete(system, user, web_search=web_search)
-            except llm.LlmError as exc:
-                if not web_search:
-                    raise
-                searched = False
+                res = await crew.run(
+                    persona,
+                    system,
+                    user,
+                    web_search=web_search,
+                    api_key=settings.api_key,
+                )
+                framework = "CrewAI agent, "
+            except crew.CrewError as exc:
                 self.rep.emit(
                     actor,
                     "llm",
-                    f"{purpose}: web search failed ({exc}); retrying from the "
-                    "model's own knowledge",
+                    f"{purpose}: CrewAI agent failed ({exc}); using the direct "
+                    "model call",
                     purpose=purpose,
                     model=settings.model,
                     phase="failed",
                     error=str(exc),
                 )
-                res = await llm.complete(system, offline_user or user)
+        try:
+            if res is None:
+                try:
+                    res = await llm.complete(system, user, web_search=web_search)
+                except llm.LlmError as exc:
+                    if not web_search:
+                        raise
+                    searched = False
+                    self.rep.emit(
+                        actor,
+                        "llm",
+                        f"{purpose}: web search failed ({exc}); retrying from the "
+                        "model's own knowledge",
+                        purpose=purpose,
+                        model=settings.model,
+                        phase="failed",
+                        error=str(exc),
+                    )
+                    res = await llm.complete(system, offline_user or user)
         except llm.LlmError as exc:
             self.rep.emit(
                 actor,
@@ -207,7 +232,7 @@ class Ctx:
                 error=str(exc),
             )
             return fallback, f"template (LLM failed: {exc})"
-        mode = f"groq {res.model}"
+        mode = f"{framework}groq {res.model}"
         if searched and res.searches:
             mode += f" + web search ({res.searches} calls, {len(res.sources)} pages)"
         elif web_search:
@@ -226,6 +251,7 @@ class Ctx:
             total_tokens=res.total_tokens,
             searches=res.searches,
             sources=list(res.sources[:8]),
+            framework="crewai" if framework else "direct",
         )
         return res.text, mode
 
@@ -253,6 +279,7 @@ async def gather_facts(ctx: Ctx, researcher: ResearcherAgent) -> list[str]:
         None,
         web_search=True,
         offline_user=prompts.facts_user(ctx.topic, FACT_COUNT, searched=False),
+        persona="researcher",
     )
     facts = parse_facts(text, FACT_COUNT) if text else []
     if len(facts) < 3:
@@ -351,6 +378,7 @@ async def _pair(ctx: Ctx, scenario: str, revoke_after: int) -> Outcome:
         prompts.SUMMARY_SYSTEM,
         prompts.summary_user(ctx.topic, stored),
         writer.fallback(ctx.topic, stored),
+        persona="writer",
     )
     text = text or writer.fallback(ctx.topic, stored)
     rep.emit("writer@domain-b", "info", f"summary written via {mode}", mode=mode)
@@ -558,6 +586,7 @@ async def _team(ctx: Ctx) -> Outcome:
         prompts.ANALYSIS_SYSTEM,
         prompts.analysis_user(ctx.topic, stored),
         _analysis_fallback(stored),
+        persona="analyst",
     )
     analysis = analysis or _analysis_fallback(stored)
     await ctx.step("Analyst sends the analysis to Domain A")
@@ -583,6 +612,7 @@ async def _team(ctx: Ctx) -> Outcome:
         prompts.SUMMARY_SYSTEM,
         prompts.summary_user(ctx.topic, notes),
         writer.fallback(ctx.topic, notes),
+        persona="writer",
     )
     text = text or writer.fallback(ctx.topic, notes)
     rep.emit("writer@domain-b", "info", f"summary written via {mode}", mode=mode)
@@ -607,6 +637,7 @@ async def _team(ctx: Ctx) -> Outcome:
         prompts.REVIEW_SYSTEM,
         prompts.review_user(ctx.topic, notes, held[-1]["content"] if held else text),
         "NOT REVIEWED: no language model was available.",
+        persona="reviewer",
     )
     review = review or "NOT REVIEWED: no language model was available."
     await ctx.step("Reviewer sends the review to Domain B")

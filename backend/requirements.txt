@@ -22,3 +22,4 @@ matplotlib
 pandas
 psutil
 groq>=0.37.1
+crewai>=1.15,<2

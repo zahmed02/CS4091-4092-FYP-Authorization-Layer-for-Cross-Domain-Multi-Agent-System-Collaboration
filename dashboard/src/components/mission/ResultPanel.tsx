@@ -1,8 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, FileText, OctagonX } from 'lucide-react'
+import { CheckCircle2, ExternalLink, FileText, OctagonX } from 'lucide-react'
 import type { RunView } from '../../utils/derive'
 import { Badge } from '../../ui/Badge'
 import { Panel } from '../../ui/Panel'
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
 
 export function ResultPanel({ view }: { view: RunView }) {
   const done = view.outcome?.kind === 'done'
@@ -40,6 +48,22 @@ export function ResultPanel({ view }: { view: RunView }) {
                   <Badge tone="accent">{view.summary.mode}</Badge>
                 </div>
                 <p className="text-sm leading-relaxed">{view.summary.text}</p>
+              </div>
+            )}
+            {view.sources.length > 0 && (
+              <div className="rounded-xl border border-line bg-raised/50 p-4">
+                <p className="mb-2 text-xs font-bold text-dim">Pages the researcher read on the web</p>
+                <ul className="space-y-1.5">
+                  {view.sources.slice(0, 8).map((url) => (
+                    <li key={url}>
+                      <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-fg hover:text-accent">
+                        <ExternalLink size={13} className="shrink-0 text-faint" />
+                        <span className="truncate">{hostOf(url)}</span>
+                        <span className="truncate text-xs text-faint">{url}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             {review && (

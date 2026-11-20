@@ -15,13 +15,13 @@ function Models() {
       </p>
       <div
         className="flex items-center gap-2 rounded-lg border border-line bg-raised/60 px-2.5 py-2"
-        title={data.llm_enabled ? `Agents call ${data.llm_model} through Groq` : 'No Groq key: agents use built-in text'}
+        title={data.llm_enabled ? `${data.agent_framework === 'crewai' ? 'CrewAI agents call' : 'Agents call'} ${data.llm_model} through Groq` : 'No Groq key: agents use built-in text'}
       >
         <Cpu size={15} className={cn('shrink-0', data.llm_enabled ? 'text-accent' : 'text-faint')} />
         <div className="hidden min-w-0 leading-tight lg:block">
           <p className="truncate font-mono text-[11px] font-semibold">{data.llm_model}</p>
           <p className="text-[10px] text-dim">
-            {data.llm_enabled ? 'Groq, all four agents' : 'No key, template mode'}
+            {data.llm_enabled ? (data.agent_framework === 'crewai' ? 'CrewAI agents on Groq' : 'Groq, all four agents') : 'No key, template mode'}
           </p>
         </div>
       </div>

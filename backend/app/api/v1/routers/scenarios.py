@@ -16,7 +16,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.agents import llm
+from app.agents import crew, llm
 from app.agents.client import REPO_ROOT
 from app.agents.researcher import TOPIC, ResearcherAgent
 from app.agents.scenario import EXPIRY_TTL_S, SCENARIOS, Control, Event, execute
@@ -153,6 +153,7 @@ async def config() -> dict:
         "llm_enabled": s.api_key is not None,
         "llm_model": s.model,
         "writer_mode": "groq" if s.api_key else "template",
+        "agent_framework": "crewai" if crew.active() else "direct",
         "active_runs": sum(r.status == "running" for r in _runs.values()),
         "expiry_ttl_seconds": EXPIRY_TTL_S,
         "clock_skew_seconds": get_settings().clock_skew_seconds,

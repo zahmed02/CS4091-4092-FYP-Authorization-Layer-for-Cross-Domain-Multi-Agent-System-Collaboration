@@ -112,6 +112,7 @@ export interface ScenarioConfig {
   llm_enabled: boolean
   llm_model: string
   writer_mode: 'groq' | 'template'
+  agent_framework?: 'crewai' | 'direct'
   active_runs: number
   expiry_ttl_seconds: number
   clock_skew_seconds: number

@@ -13,6 +13,7 @@ from dotenv import dotenv_values
 from app.agents.client import ENV_DIR
 
 DEFAULT_MODEL = "openai/gpt-oss-20b"
+DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
 
 
 class LlmError(Exception):
@@ -23,6 +24,8 @@ class LlmError(Exception):
 class LlmSettings:
     api_key: str | None
     model: str
+    framework: str = "crewai"
+    base_url: str = DEFAULT_BASE_URL
 
 
 @dataclass(frozen=True)
@@ -55,7 +58,21 @@ def load_settings() -> LlmSettings:
     file_env = dotenv_values(ENV_DIR / "agents.env")
     key = os.environ.get("GROQ_API_KEY") or file_env.get("GROQ_API_KEY")
     model = os.environ.get("GROQ_MODEL") or file_env.get("GROQ_MODEL") or DEFAULT_MODEL
-    return LlmSettings(key or None, model)
+    framework = (
+        (
+            os.environ.get("AGENT_FRAMEWORK")
+            or file_env.get("AGENT_FRAMEWORK")
+            or "crewai"
+        )
+        .strip()
+        .lower()
+    )
+    base_url = (
+        os.environ.get("GROQ_BASE_URL")
+        or file_env.get("GROQ_BASE_URL")
+        or DEFAULT_BASE_URL
+    )
+    return LlmSettings(key or None, model, framework, base_url)
 
 
 def available() -> bool:

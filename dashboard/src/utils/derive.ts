@@ -81,6 +81,8 @@ export interface RunView {
   revokes: { t: number; role: string; propagation: PeerSyncResult[]; status: number }[]
   summary: { text: string; mode: string } | null
   review: string | null
+  /** Pages the researcher read on the web, in the order found. */
+  sources: string[]
   outcome: { kind: 'done' | 'abort'; message: string; t: number } | null
   waiting: string | null
   lastT: number
@@ -106,6 +108,7 @@ export function deriveRun(events: ScenarioEvent[], waiting: string | null = null
     revokes: [],
     summary: null,
     review: null,
+    sources: [],
     outcome: null,
     waiting,
     lastT: 0,
@@ -150,6 +153,9 @@ export function deriveRun(events: ScenarioEvent[], waiting: string | null = null
     }
     if (ev.kind === 'llm') {
       const role = roleOf(ev.actor)
+      if (d.phase === 'done' && Array.isArray(d.sources)) {
+        for (const url of d.sources) if (typeof url === 'string' && !view.sources.includes(url)) view.sources.push(url)
+      }
       if (d.phase === 'start') view.thinking = { role, purpose: d.purpose }
       else view.thinking = null
       if (d.phase === 'done') {
