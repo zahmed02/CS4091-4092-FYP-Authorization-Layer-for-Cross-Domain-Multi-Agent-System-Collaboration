@@ -73,6 +73,30 @@ def main() -> int:
             f"Tokens: prompt {u.prompt_tokens}, completion {u.completion_tokens}, total {u.total_tokens}"
         )
     print("Reply:", (resp.choices[0].message.content or "").strip() or "(empty reply)")
+
+    if model.startswith("openai/gpt-oss"):
+        print("\nWeb search check (browser_search)...")
+        try:
+            res = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": "Search the web: what is one recent AI research "
+                        "news item? Answer in one sentence.",
+                    }
+                ],
+                max_completion_tokens=3000,
+                tools=[{"type": "browser_search"}],
+                extra_body=extra or None,
+            )
+        except Exception as exc:  # noqa: BLE001 - report any failure
+            print(f"Web search failed: {type(exc).__name__}: {exc}")
+            return 1
+        msg = res.choices[0].message
+        calls = getattr(msg, "executed_tools", None) or []
+        print(f"Search calls made by the model: {len(calls)}")
+        print("Reply:", (msg.content or "").strip() or "(empty reply)")
     return 0
 
 

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 FACTS_SYSTEM = (
-    "You are a careful research assistant on a university security project. "
-    "Reply with plain text only."
+    "You are a careful research assistant. Work on exactly the topic you are "
+    "given, whatever it is. Reply with plain text only."
 )
 
 SUMMARY_SYSTEM = (
@@ -18,12 +18,21 @@ REVIEW_SYSTEM = (
 )
 
 
-def facts_user(topic: str, focus: str, n: int) -> str:
-    return (
-        f"Topic: {topic}\nFocus: {focus}\n"
-        f"Write exactly {n} distinct factual statements, one per line, each under "
-        "28 words. No numbering, no bullets, no preface."
-    )
+def facts_user(topic: str, n: int, *, searched: bool) -> str:
+    if searched:
+        how = (
+            "Search the web for this topic and prefer recent, reputable sources. "
+            f"Write {n} distinct factual statements that the sources support, one "
+            "per line, each under 30 words and ending with the source site in "
+            "square brackets, for example [nature.com]. If you cannot find enough, "
+            "write fewer. "
+        )
+    else:
+        how = (
+            f"Write exactly {n} distinct factual statements from your own "
+            "knowledge, one per line, each under 28 words. "
+        )
+    return f"Topic: {topic}\n{how}No numbering, no bullets, no preface."
 
 
 def summary_user(topic: str, facts: list[str]) -> str:
@@ -44,7 +53,7 @@ def review_user(topic: str, facts: list[str], summary: str) -> str:
 
 
 ANALYSIS_SYSTEM = (
-    "You are a data analyst on a university security project. Use only the "
+    "You are a data analyst. Use only the "
     "research notes you are given and never add facts that are not in them."
 )
 

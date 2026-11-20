@@ -43,7 +43,6 @@ __all__ = [
 ]
 
 SCENARIOS = ("normal", "revoke", "scope", "expired", "team")
-FOCUS = "authorization, token verification and revocation across trust domains"
 FACT_COUNT = 4
 EXPIRY_TTL_S = 3
 DEFAULT_CLOCK_SKEW_S = 5
@@ -154,6 +153,9 @@ class Ctx:
         system: str,
         user: str,
         fallback: str | None,
+        *,
+        web_search: bool = False,
+        offline_user: str | None = None,
     ) -> tuple[str | None, str]:
         """One LLM call with its token use reported; falls back when the model
         is unavailable. Returns (text, mode)."""
@@ -175,8 +177,25 @@ class Ctx:
             model=settings.model,
             phase="start",
         )
+        searched = web_search
         try:
-            res = await llm.complete(system, user)
+            try:
+                res = await llm.complete(system, user, web_search=web_search)
+            except llm.LlmError as exc:
+                if not web_search:
+                    raise
+                searched = False
+                self.rep.emit(
+                    actor,
+                    "llm",
+                    f"{purpose}: web search failed ({exc}); retrying from the "
+                    "model's own knowledge",
+                    purpose=purpose,
+                    model=settings.model,
+                    phase="failed",
+                    error=str(exc),
+                )
+                res = await llm.complete(system, offline_user or user)
         except llm.LlmError as exc:
             self.rep.emit(
                 actor,
@@ -188,6 +207,11 @@ class Ctx:
                 error=str(exc),
             )
             return fallback, f"template (LLM failed: {exc})"
+        mode = f"groq {res.model}"
+        if searched and res.searches:
+            mode += f" + web search ({res.searches} calls, {len(res.sources)} pages)"
+        elif web_search:
+            mode += " (from its own knowledge, no live search)"
         self.rep.emit(
             actor,
             "llm",
@@ -200,14 +224,17 @@ class Ctx:
             prompt_tokens=res.prompt_tokens,
             completion_tokens=res.completion_tokens,
             total_tokens=res.total_tokens,
+            searches=res.searches,
+            sources=list(res.sources[:8]),
         )
-        return res.text, f"groq {res.model}"
+        return res.text, mode
 
 
 def parse_facts(text: str, n: int) -> list[str]:
     """Turn the model's reply into clean one-line facts."""
     out: list[str] = []
     for line in text.splitlines():
+        line = re.sub(r"【[^】]*】", "", line)  # citation markers from the search tool
         line = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip()
         if 12 <= len(line) <= 300:
             out.append(line)
@@ -217,13 +244,15 @@ def parse_facts(text: str, n: int) -> list[str]:
 async def gather_facts(ctx: Ctx, researcher: ResearcherAgent) -> list[str]:
     actor = "researcher@domain-a"
     ctx.rep.stage("researcher", "domain-a", "researching")
-    fallback = researcher.research()
+    fallback = researcher.research(ctx.topic)
     text, mode = await ctx.ask(
         actor,
         "research notes",
         prompts.FACTS_SYSTEM,
-        prompts.facts_user(ctx.topic, FOCUS, FACT_COUNT),
+        prompts.facts_user(ctx.topic, FACT_COUNT, searched=True),
         None,
+        web_search=True,
+        offline_user=prompts.facts_user(ctx.topic, FACT_COUNT, searched=False),
     )
     facts = parse_facts(text, FACT_COUNT) if text else []
     if len(facts) < 3:

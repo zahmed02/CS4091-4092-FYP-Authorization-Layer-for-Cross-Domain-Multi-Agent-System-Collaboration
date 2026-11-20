@@ -1,5 +1,5 @@
-"""Domain A agent. Deterministic local knowledge base, so no LLM or web access
-is needed and every run produces the same facts."""
+"""Domain A agent. Research runs through the LLM with live web search; the
+built-in notes below are only a fallback for the default demo topic."""
 
 TOPIC = "capability-token authorization across trust domains"
 
@@ -29,5 +29,18 @@ class ResearcherAgent:
     home_domain = "domain-a"
     task_role = "researcher"
 
-    def research(self) -> list[str]:
-        return list(_FACTS)
+    def research(self, topic: str | None = None) -> list[str]:
+        """Built-in notes, used only when live research is impossible. They are
+        about the default topic, so any other topic gets honest placeholders."""
+        if topic is None or topic == TOPIC:
+            return list(_FACTS)
+        return [
+            (
+                f"Live research on '{topic}' was not available in this run, so no "
+                "findings were collected."
+            ),
+            (
+                "Check GROQ_API_KEY in infra/docker/agents.env and the Groq "
+                "service, then run the scenario again."
+            ),
+        ]
