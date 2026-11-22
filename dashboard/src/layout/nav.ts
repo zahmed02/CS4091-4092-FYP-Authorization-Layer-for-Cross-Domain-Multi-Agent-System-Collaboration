@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, Network, ScrollText } from 'lucide-react'
+import { Gauge, KeyRound, LayoutDashboard, Network, ScrollText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
@@ -37,5 +37,12 @@ export const NAV: NavItem[] = [
     summary: 'Every decision both domains recorded',
     icon: ScrollText,
     color: 'var(--color-audit)',
+  },
+  {
+    path: '/benchmarks',
+    label: 'Benchmarks',
+    summary: 'Measured results against the proposal targets',
+    icon: Gauge,
+    color: 'var(--color-bench)',
   },
 ]
