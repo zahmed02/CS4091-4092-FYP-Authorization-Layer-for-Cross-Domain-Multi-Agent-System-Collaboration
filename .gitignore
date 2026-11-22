@@ -30,10 +30,6 @@ infra/docker/*.env
 *.pem
 *.key
 
-# ---------- Benchmark outputs ----------
-benchmark/results/*
-!benchmark/results/.gitkeep
-
 # ---------- IDE / OS ----------
 .vscode/*
 !.vscode/extensions.json
