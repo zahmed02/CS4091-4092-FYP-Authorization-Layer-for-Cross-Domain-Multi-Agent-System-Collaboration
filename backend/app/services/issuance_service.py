@@ -1,6 +1,6 @@
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,7 +60,7 @@ async def issue_token(
         own
     ]
 
-    issued_at = datetime.now(timezone.utc).replace(microsecond=0)
+    issued_at = datetime.now(UTC).replace(microsecond=0)
     expires_at = issued_at + timedelta(seconds=ttl)
     jti = uuid.uuid4()
 

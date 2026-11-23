@@ -32,7 +32,7 @@ def get_private_key() -> Ed25519PrivateKey:
     data = settings.jwt_private_key_full_path.read_bytes()
     key = serialization.load_pem_private_key(data, password=None)
     if not isinstance(key, Ed25519PrivateKey):
-        raise RuntimeError("Configured private key is not an Ed25519 key.")
+        raise RuntimeError("Configured private key is not an Ed25519 key.")  # noqa: TRY004
     return key
 
 
@@ -41,7 +41,7 @@ def get_public_key() -> Ed25519PublicKey:
     data = settings.jwt_public_key_full_path.read_bytes()
     key = serialization.load_pem_public_key(data)
     if not isinstance(key, Ed25519PublicKey):
-        raise RuntimeError("Configured public key is not an Ed25519 key.")
+        raise RuntimeError("Configured public key is not an Ed25519 key.")  # noqa: TRY004
     return key
 
 
@@ -59,7 +59,7 @@ def parse_public_key_pem(pem: str) -> Ed25519PublicKey:
     except (ValueError, TypeError, UnsupportedAlgorithm) as exc:
         raise ValueError("Not a valid PEM-encoded public key.") from exc
     if not isinstance(key, Ed25519PublicKey):
-        raise ValueError("Public key must be an Ed25519 key.")
+        raise ValueError("Public key must be an Ed25519 key.")  # noqa: TRY004
     return key
 
 

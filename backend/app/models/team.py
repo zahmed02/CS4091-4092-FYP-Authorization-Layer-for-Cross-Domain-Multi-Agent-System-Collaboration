@@ -1,11 +1,18 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.audit_log_event import AuditLogEvent
+    from app.models.task_assignment import TaskAssignment
+    from app.models.token_issuance import TokenIssuance
+    from app.models.trust_domain import TrustDomain
 
 
 class Team(Base):

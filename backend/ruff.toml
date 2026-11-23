@@ -1,0 +1,4 @@
+# Alembic-generated migrations are kept as generated.
+extend-exclude = ["app/db/migrations/versions"]
+# The project runs on Python 3.13, so lint against that version.
+target-version = "py313"

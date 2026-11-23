@@ -16,7 +16,7 @@ engine = create_async_engine(settings.database_url, echo=False, pool_pre_ping=Tr
 AsyncSessionLocal = async_sessionmaker(bind=engine, expire_on_commit=False)
 
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_db() -> AsyncGenerator[AsyncSession]:
     """FastAPI dependency: yields a scoped async DB session per request."""
     async with AsyncSessionLocal() as session:
         yield session

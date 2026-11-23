@@ -14,8 +14,8 @@ from app.models.token_issuance import TokenIssuance
 from app.models.trust_domain import TrustDomain
 
 __all__ = [
-    "AuditLogEvent",
     "AuditEventType",
+    "AuditLogEvent",
     "BenchmarkMeasurement",
     "BenchmarkRun",
     "RevocationEntry",
