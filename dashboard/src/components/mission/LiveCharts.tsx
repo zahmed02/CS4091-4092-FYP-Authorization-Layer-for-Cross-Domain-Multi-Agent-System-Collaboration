@@ -142,7 +142,7 @@ export function LiveCharts({ view }: { view: RunView }) {
               <YAxis yAxisId="v" orientation="right" tick={{ ...AXIS, fill: OK }} tickLine={false} axisLine={false} unit=" ms" />
               <Tooltip {...tooltipStyle} formatter={(v, name) => [`${Number(v).toFixed(2)} ms`, name]} labelFormatter={(_, p) => p[0]?.payload.label ?? ''} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar yAxisId="rt" dataKey="roundTrip" name="Round trip" radius={[4, 4, 0, 0]} maxBarSize={26}>
+              <Bar yAxisId="rt" dataKey="roundTrip" name="Round trip" fill="rgba(56,189,248,0.55)" radius={[4, 4, 0, 0]} maxBarSize={26}>
                 {data.requests.map((r) => (
                   <Cell key={r.n} fill={r.accepted ? 'rgba(56,189,248,0.55)' : BAD} />
                 ))}
