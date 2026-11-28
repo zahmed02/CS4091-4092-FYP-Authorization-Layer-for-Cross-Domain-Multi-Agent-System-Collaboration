@@ -1,0 +1,11 @@
+{
+  "source": "Y. Kim et al., Towards a Science of Scaling Agent Systems, arXiv:2512.08296v3, Table 5 and Section 4.4. Used only on the validation card, never in the comparison table.",
+  "turns": {"sas": 7.2, "independent": 11.4, "decentralized": 26.1, "centralized": 27.7, "hybrid": 44.3},
+  "overhead_pct": {"sas": 0, "independent": 58, "decentralized": 263, "centralized": 285, "hybrid": 515},
+  "message_density": {"sas": 0.0, "independent": 0.0, "decentralized": 0.41, "centralized": 0.39, "hybrid": 0.24},
+  "redundancy": {"sas": 0.0, "independent": 0.48, "decentralized": 0.50, "centralized": 0.41, "hybrid": 0.46},
+  "success": {"sas": 0.466, "independent": 0.370, "decentralized": 0.477, "centralized": 0.463, "hybrid": 0.452},
+  "efficiency": {"sas": 0.466, "independent": 0.234, "decentralized": 0.132, "centralized": 0.120, "hybrid": 0.074},
+  "error_amp_trace": {"sas": 1.0, "independent": 17.2, "decentralized": 7.8, "centralized": 4.4, "hybrid": 5.1},
+  "power_law": {"a": 2.72, "b": 1.724, "r2": 0.974}
+}
