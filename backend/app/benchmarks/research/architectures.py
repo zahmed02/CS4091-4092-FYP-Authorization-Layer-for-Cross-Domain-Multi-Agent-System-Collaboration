@@ -128,6 +128,7 @@ class TaskResult:
     memory_bytes: int
     redundancy: float
     agents: int
+    latency_ms: float = 0.0  # real runs only: model time on the critical path
 
 
 class Trace:
