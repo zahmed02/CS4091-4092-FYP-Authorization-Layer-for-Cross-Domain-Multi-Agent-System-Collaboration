@@ -3,6 +3,9 @@ import { Gauge, TerminalSquare } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ChartStudio } from '../components/bench/ChartStudio'
 import { Compare, Method } from '../components/bench/Compare'
+import { RealRun } from '../components/bench/RealRun'
+import { Secured } from '../components/bench/Secured'
+import { Research } from '../components/bench/Research'
 import { TargetCards } from '../components/bench/TargetCards'
 import { buildCharts } from '../components/bench/charts'
 import type { Group } from '../components/bench/charts'
@@ -48,6 +51,9 @@ export function Benchmarks() {
         <ChartStudio charts={charts} activeId={activeId} onActive={setActiveId} />
       </div>
       <Compare />
+      <Research />
+      <RealRun />
+      <Secured />
       <Method />
     </div>
   )

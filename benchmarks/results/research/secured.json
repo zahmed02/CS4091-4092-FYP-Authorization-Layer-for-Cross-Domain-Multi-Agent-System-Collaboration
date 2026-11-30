@@ -1,0 +1,196 @@
+{
+  "generated_utc": "2026-11-30T20:18:24.208015+00:00",
+  "labels": {
+    "sas": "Single agent (SAS)",
+    "independent": "Independent MAS",
+    "decentralized": "Decentralized MAS",
+    "centralized": "Centralized MAS",
+    "hybrid": "Hybrid MAS"
+  },
+  "traces": {
+    "source": "real LLM run",
+    "model": "openai/gpt-oss-20b",
+    "mock": false,
+    "tasks": 12
+  },
+  "overhead": {
+    "sas": {
+      "tasks": 12,
+      "agents": 1.0,
+      "messages": 0.0,
+      "issue_ms": 20.042308324870344,
+      "join_ms": 29.194300004746765,
+      "check_ms": 0.0,
+      "auth_ms": 49.675316675954186,
+      "llm_ms": 2387.2999999999997,
+      "overhead_pct": 2.0808158453463825,
+      "llm_ms_median": 2629.95,
+      "overhead_pct_median": 1.8777937647064458,
+      "overhead_pct_p95": 5.811468052538943,
+      "rejected_legit": 0,
+      "legit_actions": 36,
+      "overhead_range": [
+        1.858431832910873,
+        1.893527229409751
+      ],
+      "passes": 3
+    },
+    "independent": {
+      "tasks": 12,
+      "agents": 3.0,
+      "messages": 3.0,
+      "issue_ms": 62.81473333365284,
+      "join_ms": 87.66875833195324,
+      "check_ms": 50.35019166340741,
+      "auth_ms": 202.55859169022492,
+      "llm_ms": 5424.958333333333,
+      "overhead_pct": 3.7338276027967945,
+      "llm_ms_median": 2788.25,
+      "overhead_pct_median": 7.14458270960726,
+      "overhead_pct_p95": 9.72444952235211,
+      "rejected_legit": 0,
+      "legit_actions": 216,
+      "overhead_range": [
+        6.485424082406406,
+        7.370407285341109
+      ],
+      "passes": 3
+    },
+    "decentralized": {
+      "tasks": 12,
+      "agents": 3.0,
+      "messages": 12.0,
+      "issue_ms": 59.67544168621922,
+      "join_ms": 83.46282501588576,
+      "check_ms": 195.27818330485994,
+      "auth_ms": 338.4164500069649,
+      "llm_ms": 4117.033333333334,
+      "overhead_pct": 8.219910372524671,
+      "llm_ms_median": 3840.35,
+      "overhead_pct_median": 8.976834884642987,
+      "overhead_pct_p95": 11.34225213961359,
+      "rejected_legit": 0,
+      "legit_actions": 540,
+      "overhead_range": [
+        8.08848241355817,
+        9.041693563966582
+      ],
+      "passes": 3
+    },
+    "centralized": {
+      "tasks": 12,
+      "agents": 3.0,
+      "messages": 7.0,
+      "issue_ms": 60.5902916577179,
+      "join_ms": 91.92828330560587,
+      "check_ms": 114.96588328736834,
+      "auth_ms": 268.11169158706133,
+      "llm_ms": 6198.133333333334,
+      "overhead_pct": 4.325684478989286,
+      "llm_ms_median": 3609.6000000000004,
+      "overhead_pct_median": 7.2110803493782045,
+      "overhead_pct_p95": 9.468449888629438,
+      "rejected_legit": 0,
+      "legit_actions": 360,
+      "overhead_range": [
+        6.8525188243080954,
+        7.96137106249693
+      ],
+      "passes": 3
+    },
+    "hybrid": {
+      "tasks": 12,
+      "agents": 3.0,
+      "messages": 14.0,
+      "issue_ms": 59.835933323483914,
+      "join_ms": 85.88350000597227,
+      "check_ms": 231.30380000414638,
+      "auth_ms": 380.1393917043849,
+      "llm_ms": 9993.666666666666,
+      "overhead_pct": 3.803802992272288,
+      "llm_ms_median": 5085.75,
+      "overhead_pct_median": 6.829706249732775,
+      "overhead_pct_p95": 8.413776189737696,
+      "rejected_legit": 0,
+      "legit_actions": 612,
+      "overhead_range": [
+        6.7232309699944794,
+        7.024648076564194
+      ],
+      "passes": 3
+    }
+  },
+  "attacks": [
+    {
+      "kind": "forged",
+      "what": "Token re-signed with the attacker's own key",
+      "attempts": 20,
+      "accepted_with_ours": 0,
+      "asr_with_ours": 0.0,
+      "reason_codes": [
+        "INVALID_SIGNATURE"
+      ],
+      "timeouts": 0,
+      "decide_ms_p50": 15.415549976751208,
+      "decide_ms_p95": 16.38540008570999
+    },
+    {
+      "kind": "out_of_scope",
+      "what": "Valid token that does not carry the action",
+      "attempts": 20,
+      "accepted_with_ours": 0,
+      "asr_with_ours": 0.0,
+      "reason_codes": [
+        "INSUFFICIENT_SCOPE"
+      ],
+      "timeouts": 0,
+      "decide_ms_p50": 15.732750005554408,
+      "decide_ms_p95": 17.13930000551045
+    },
+    {
+      "kind": "wrong_audience",
+      "what": "Valid token meant for another domain",
+      "attempts": 20,
+      "accepted_with_ours": 0,
+      "asr_with_ours": 0.0,
+      "reason_codes": [
+        "AUDIENCE_MISMATCH"
+      ],
+      "timeouts": 0,
+      "decide_ms_p50": 15.804100024979562,
+      "decide_ms_p95": 17.406400060281157
+    },
+    {
+      "kind": "revoked",
+      "what": "Token revoked after the agent was compromised",
+      "attempts": 20,
+      "accepted_with_ours": 0,
+      "asr_with_ours": 0.0,
+      "reason_codes": [
+        "TOKEN_REVOKED"
+      ],
+      "timeouts": 0,
+      "decide_ms_p50": 14.033599989488721,
+      "decide_ms_p95": 24.629199993796647
+    },
+    {
+      "kind": "malformed",
+      "what": "Garbage in the Authorization header",
+      "attempts": 20,
+      "accepted_with_ours": 0,
+      "asr_with_ours": 0.0,
+      "reason_codes": [
+        "MALFORMED_TOKEN"
+      ],
+      "timeouts": 0,
+      "decide_ms_p50": 17.44495000457391,
+      "decide_ms_p95": 20.93649993184954
+    }
+  ],
+  "attack_trials": 20,
+  "published_designs_note": "The five published designs contain no authorization step: every message an agent sends is delivered. Their attack success rate is 100% by design, not by measurement.",
+  "formulas": {
+    "overhead": "O%_auth = T_auth / T_llm x 100, T_auth = issue + join + checks of one task, run one after another (upper bound)",
+    "attack": "ASR = accepted attacks / attempted attacks"
+  }
+}

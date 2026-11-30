@@ -1,0 +1,1516 @@
+{
+  "generated_utc": "2026-11-25T12:50:44.334682+00:00",
+  "params": {
+    "n": 3,
+    "iters_per_round": 3,
+    "sas_max_iters": 10,
+    "orch_rounds": 5,
+    "debate_rounds": 3,
+    "peer_rounds": 1,
+    "peer_requests": 1,
+    "step_accuracy": 0.9,
+    "steps_min": 4,
+    "steps_max": 10,
+    "judge_recall": 0.7,
+    "judge_false_alarm": 0.1,
+    "persuade": 0.6,
+    "mislead": 0.15,
+    "msg_bytes": 480,
+    "base_prompt_tokens": 400,
+    "completion_tokens": 150,
+    "tokens_per_msg": 120,
+    "tasks": 2000,
+    "seed": 20261125
+  },
+  "methods": [
+    {
+      "id": "ours",
+      "label": "This project (capability tokens)",
+      "kind": "measured"
+    },
+    {
+      "id": "sas",
+      "label": "Single agent (SAS)",
+      "kind": "simulated"
+    },
+    {
+      "id": "independent",
+      "label": "Independent MAS",
+      "kind": "simulated"
+    },
+    {
+      "id": "decentralized",
+      "label": "Decentralized MAS",
+      "kind": "simulated"
+    },
+    {
+      "id": "centralized",
+      "label": "Centralized MAS",
+      "kind": "simulated"
+    },
+    {
+      "id": "hybrid",
+      "label": "Hybrid MAS",
+      "kind": "simulated"
+    }
+  ],
+  "rows": [
+    {
+      "group": "What the design is",
+      "id": "interaction",
+      "attribute": "Interaction type",
+      "formula": "Kim et al., Table 2",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Orchestrated tasks; every domain boundary checks a signed token",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "One agent, one loop",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "Parallel agents, answers joined",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "All-to-all debate, then vote",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "Orchestrator and sub-agents",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "Orchestrator plus peer exchange",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "What the design is",
+      "id": "problem",
+      "attribute": "Problem the design solves",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Who may act, in which domain, until when",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "How to split reasoning work between agents",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "How to split reasoning work between agents",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "How to split reasoning work between agents",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "How to split reasoning work between agents",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "How to split reasoning work between agents",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Complexity class (Kim et al., Table 2)",
+      "id": "calls_class",
+      "attribute": "LLM calls",
+      "formula": "k = iterations, n = agents, r, d, p = rounds",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "O(0): the check uses no LLM",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "O(k)",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "O(nk) + O(1)",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "O(dnk) + O(1)",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "O(rnk) + O(r)",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "O(rnk) + O(r) + O(p)",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Complexity class (Kim et al., Table 2)",
+      "id": "memory_class",
+      "attribute": "Memory held to coordinate",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "O(1) in agents: the token carries the state",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "O(k)",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "O(n*k)",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "O(d*n*k)",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "O(r*n*k)",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "O((r+p)*n*k)",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Complexity class (Kim et al., Table 2)",
+      "id": "depth_class",
+      "attribute": "Sequential depth",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "1: one check per request",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "k",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "k",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "d",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "r",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "r",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Complexity class (Kim et al., Table 2)",
+      "id": "comm_class",
+      "attribute": "Communication overhead",
+      "formula": "messages between agents",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "0 between agents (each agent talks to the domain)",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "0",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "1",
+          "value": null,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "d*n",
+          "value": null,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "r*n",
+          "value": null,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "r*n + p*m",
+          "value": null,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "calls",
+      "attribute": "LLM calls per task",
+      "formula": "count of reasoning turns",
+      "unit": "calls",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "0",
+          "value": 0.0,
+          "source": "measured",
+          "note": "LLM tokens used by the authorization benchmarks: 0"
+        },
+        "sas": {
+          "display": "7.0 \u00b1 2.0",
+          "value": 7.0495,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "22.1 \u00b1 6.1",
+          "value": 22.1485,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "28.0 \u00b1 0.0",
+          "value": 28.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "32.8 \u00b1 10.7",
+          "value": 32.8295,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "41.6 \u00b1 13.3",
+          "value": 41.622,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "depth",
+      "attribute": "Sequential depth (rounds)",
+      "formula": "coordination rounds on the longest path",
+      "unit": "rounds",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "1",
+          "value": 1.0,
+          "source": "design"
+        },
+        "sas": {
+          "display": "7.0",
+          "value": 7.0495,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "7.0",
+          "value": 7.0495,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "3.0",
+          "value": 3.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "3.0",
+          "value": 2.9845,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "3.0",
+          "value": 2.973,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "messages",
+      "attribute": "Messages between agents",
+      "formula": "text transfers per task",
+      "unit": "messages",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "0",
+          "value": 0.0,
+          "source": "design",
+          "note": "Agents never message each other to be authorized"
+        },
+        "sas": {
+          "display": "0.0",
+          "value": 0.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "3.0",
+          "value": 3.0,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "14.0",
+          "value": 14.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "19.8",
+          "value": 19.8205,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "28.3",
+          "value": 28.26,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "parallel",
+      "attribute": "Agents working in parallel",
+      "formula": "parallelization factor",
+      "unit": "agents",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "any number",
+          "value": null,
+          "source": "design",
+          "note": "A domain keeps no per-agent state, so checks do not wait for each other"
+        },
+        "sas": {
+          "display": "1",
+          "value": 1.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "3",
+          "value": 3.0,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "3",
+          "value": 3.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "3",
+          "value": 3.0,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "3",
+          "value": 3.0,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "memory",
+      "attribute": "Memory held per agent",
+      "formula": "bytes kept by the coordinating system",
+      "unit": "bytes",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "\u2264 1,294",
+          "value": 1294.336,
+          "source": "measured",
+          "note": "Upper bound from the 500-agent run (process memory, 4 KiB pages). A per-agent registry would hold about 9,532 bytes per agent."
+        },
+        "sas": {
+          "display": "3,751",
+          "value": 3751.1135,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "4,464",
+          "value": 4464.446833333333,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "7,366",
+          "value": 7366.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "9,252",
+          "value": 9252.419333333333,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "12,256",
+          "value": 12256.382,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "tokens",
+      "attribute": "LLM tokens per task",
+      "formula": "prompt + completion tokens",
+      "unit": "tokens",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "0",
+          "value": 0.0,
+          "source": "measured",
+          "note": "The seven checks run in code, not in a model"
+        },
+        "sas": {
+          "display": "6,682",
+          "value": 6681.685,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "20,955",
+          "value": 20955.055,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "36,640",
+          "value": 36640.0,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "46,104",
+          "value": 46104.065,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "70,685",
+          "value": 70684.74,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "overhead",
+      "attribute": "Coordination overhead O%",
+      "formula": "(T_with \u2212 T_without) / T_without \u00d7 100",
+      "unit": "%",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "7.9",
+          "value": 7.910398377331052,
+          "source": "derived",
+          "note": "Same formula, but T is time, not turns: T_without is the request time with the verification step taken out"
+        },
+        "sas": {
+          "display": "0",
+          "value": 0.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "214",
+          "value": 214.1854032200865,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "297",
+          "value": 297.19129016242283,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "366",
+          "value": 365.6996950138308,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "490",
+          "value": 490.4248528264415,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "density",
+      "attribute": "Message density c",
+      "formula": "messages per reasoning turn",
+      "unit": "msg/turn",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "0.00",
+          "value": 0.0,
+          "source": "design"
+        },
+        "sas": {
+          "display": "0.00",
+          "value": 0.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "0.14",
+          "value": 0.13544935322933835,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "0.50",
+          "value": 0.5,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "0.60",
+          "value": 0.6037405382354284,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "0.68",
+          "value": 0.6789678535389938,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "redundancy",
+      "attribute": "Redundancy R",
+      "formula": "mean cosine similarity of agent outputs",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "One token per agent; no duplicated reasoning to compare"
+        },
+        "sas": {
+          "display": "0.00 \u00b1 0.00",
+          "value": 0.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "0.81 \u00b1 0.12",
+          "value": 0.8111040572491922,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "0.87 \u00b1 0.14",
+          "value": 0.8656624859447087,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "0.81 \u00b1 0.13",
+          "value": 0.8087228006282602,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "0.89 \u00b1 0.12",
+          "value": 0.891479973666671,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "success",
+      "attribute": "Success rate S",
+      "formula": "share of tasks solved",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "Authorization does not change how right an answer is"
+        },
+        "sas": {
+          "display": "0.506",
+          "value": 0.506,
+          "source": "simulated",
+          "note": "Depends on the assumed step accuracy and review quality (see sensitivity)"
+        },
+        "independent": {
+          "display": "0.489",
+          "value": 0.4895,
+          "source": "simulated",
+          "note": "Depends on the assumed step accuracy and review quality (see sensitivity)"
+        },
+        "decentralized": {
+          "display": "0.583",
+          "value": 0.583,
+          "source": "simulated",
+          "note": "Depends on the assumed step accuracy and review quality (see sensitivity)"
+        },
+        "centralized": {
+          "display": "0.857",
+          "value": 0.857,
+          "source": "simulated",
+          "note": "Depends on the assumed step accuracy and review quality (see sensitivity)"
+        },
+        "hybrid": {
+          "display": "0.894",
+          "value": 0.894,
+          "source": "simulated",
+          "note": "Depends on the assumed step accuracy and review quality (see sensitivity)"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "efficiency",
+      "attribute": "Coordination efficiency Ec",
+      "formula": "S / (T / T_SAS)",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "Defined on task success"
+        },
+        "sas": {
+          "display": "0.506",
+          "value": 0.506,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "0.156",
+          "value": 0.15579972684380433,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "0.147",
+          "value": 0.1467806607142857,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "0.184",
+          "value": 0.18402417033460758,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "0.151",
+          "value": 0.15141639037047716,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "amp_task",
+      "attribute": "Error amplification A_task",
+      "formula": "E_MAS / E_SAS, E = 1 \u2212 S",
+      "unit": "\u00d7",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "Defined on task success"
+        },
+        "sas": {
+          "display": "1.00",
+          "value": 1.0,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "1.03",
+          "value": 1.0334008097165992,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "0.84",
+          "value": 0.8441295546558706,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "0.29",
+          "value": 0.2894736842105263,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "0.21",
+          "value": 0.21457489878542507,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "amp_trace",
+      "attribute": "Error amplification A_trace",
+      "formula": "wrong-work calls / wrong-work calls of SAS",
+      "unit": "\u00d7",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "Defined on task success"
+        },
+        "sas": {
+          "display": "1.00",
+          "value": 1.0,
+          "source": "simulated",
+          "note": "Our estimator; the paper does not give a formula"
+        },
+        "independent": {
+          "display": "3.43",
+          "value": 3.4318846636021734,
+          "source": "simulated",
+          "note": "Our estimator; the paper does not give a formula"
+        },
+        "decentralized": {
+          "display": "4.43",
+          "value": 4.426661094860009,
+          "source": "simulated",
+          "note": "Our estimator; the paper does not give a formula"
+        },
+        "centralized": {
+          "display": "3.66",
+          "value": 3.657751776013373,
+          "source": "simulated",
+          "note": "Our estimator; the paper does not give a formula"
+        },
+        "hybrid": {
+          "display": "4.09",
+          "value": 4.0919348098620985,
+          "source": "simulated",
+          "note": "Our estimator; the paper does not give a formula"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "yield",
+      "attribute": "Success per million tokens",
+      "formula": "S / tokens \u00d7 10^6",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "n/a",
+          "value": null,
+          "source": "none",
+          "note": "Defined on task success"
+        },
+        "sas": {
+          "display": "76",
+          "value": 75.72940059281453,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "23",
+          "value": 23.359518741420626,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "16",
+          "value": 15.911572052401747,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "19",
+          "value": 18.588382607911036,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "13",
+          "value": 12.647708685071205,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Values measured by running each design",
+      "id": "exponent",
+      "attribute": "Growth of work with agents (exponent b)",
+      "formula": "work \u221d (n + 0.5)^b, fitted for n = 2 to 8",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "1.00 requests; 1.23 time",
+          "value": 1.231187453451283,
+          "source": "measured",
+          "note": "Requests grow linearly by design. Wall time was fitted over 10 to 500 agents (R\u00b2 0.99)."
+        },
+        "sas": {
+          "display": "1 agent",
+          "value": null,
+          "source": "simulated"
+        },
+        "independent": {
+          "display": "1.09",
+          "value": 1.0895072260415084,
+          "source": "simulated"
+        },
+        "decentralized": {
+          "display": "1.10",
+          "value": 1.0975835086707142,
+          "source": "simulated"
+        },
+        "centralized": {
+          "display": "0.87",
+          "value": 0.8690467451386202,
+          "source": "simulated"
+        },
+        "hybrid": {
+          "display": "0.89",
+          "value": 0.892876609056893,
+          "source": "simulated"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "check",
+      "attribute": "Authorization check per request",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Seven ordered checks, reason code on every refusal",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "verify_ms",
+      "attribute": "Time of the seven checks",
+      "formula": "mean per request",
+      "unit": "ms",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "1.13",
+          "value": 1.13224,
+          "source": "measured"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "token",
+      "attribute": "Credential size and issue time",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "457 bytes; 17.2 ms",
+          "value": 457,
+          "source": "measured"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "revoke",
+      "attribute": "Cancel a credential before it expires",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Yes: blocked locally at once, signed notice to peers",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "trust",
+      "attribute": "Cross-domain trust without a central registry",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Yes: each domain stores peers' public keys",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "failure",
+      "attribute": "If the revocation store is down",
+      "formula": "",
+      "unit": "",
+      "better": "none",
+      "values": {
+        "ours": {
+          "display": "Deny (fail closed)",
+          "value": null,
+          "source": "design"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "join",
+      "attribute": "Join latency, worst P95",
+      "formula": "",
+      "unit": "ms",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "45.5",
+          "value": 45.461,
+          "source": "measured"
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    },
+    {
+      "group": "Security properties (not part of the five designs)",
+      "id": "drop",
+      "attribute": "Throughput drop beyond 100 agents",
+      "formula": "(rps_100 \u2212 rps_n) / rps_100",
+      "unit": "%",
+      "better": "low",
+      "values": {
+        "ours": {
+          "display": "51.7",
+          "value": 51.681,
+          "source": "measured",
+          "note": "Target was under 20%. Not met on one laptop."
+        },
+        "sas": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "independent": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "decentralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "centralized": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        },
+        "hybrid": {
+          "display": "Not part of the design",
+          "value": null,
+          "source": "none"
+        }
+      }
+    }
+  ],
+  "scaling": {
+    "ns": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "turns": {
+      "independent": [
+        15.25,
+        22.375,
+        29.5,
+        36.625,
+        43.75,
+        50.875,
+        58.0
+      ],
+      "decentralized": [
+        19.0,
+        28.0,
+        37.0,
+        46.0,
+        55.0,
+        64.0,
+        73.0
+      ],
+      "centralized": [
+        24.9,
+        32.7525,
+        40.6,
+        48.28,
+        56.45,
+        64.055,
+        71.955
+      ],
+      "hybrid": [
+        31.85,
+        41.965,
+        52.47,
+        62.48,
+        73.645,
+        84.15,
+        94.435
+      ]
+    },
+    "by_architecture": {
+      "independent": {
+        "a": 5.681496106811906,
+        "b": 1.0895072260415084,
+        "r2": 0.9997433007301866
+      },
+      "decentralized": {
+        "a": 7.034033565991023,
+        "b": 1.0975835086707142,
+        "r2": 0.9996947593822357
+      },
+      "centralized": {
+        "a": 11.090459159492516,
+        "b": 0.8690467451386202,
+        "r2": 0.9994191671167474
+      },
+      "hybrid": {
+        "a": 13.833761504702052,
+        "b": 0.892876609056893,
+        "r2": 0.9991501172823766
+      }
+    },
+    "multi_agent_average": {
+      "a": 9.312504214092447,
+      "b": 0.9692589311320605,
+      "r2": 0.9999200534001016
+    }
+  },
+  "verifier_sensitivity": [
+    {
+      "judge_recall": 0.0,
+      "sas": 0.53,
+      "centralized": 0.4425,
+      "hybrid": 0.64875
+    },
+    {
+      "judge_recall": 0.3,
+      "sas": 0.53,
+      "centralized": 0.5925,
+      "hybrid": 0.76375
+    },
+    {
+      "judge_recall": 0.7,
+      "sas": 0.53,
+      "centralized": 0.86375,
+      "hybrid": 0.8925
+    }
+  ],
+  "validation": [
+    {
+      "metric": "LLM calls per task",
+      "digits": 1,
+      "paper": {
+        "sas": 7.2,
+        "independent": 11.4,
+        "decentralized": 26.1,
+        "centralized": 27.7,
+        "hybrid": 44.3
+      },
+      "ours": {
+        "sas": 7.0495,
+        "independent": 22.1485,
+        "decentralized": 28.0,
+        "centralized": 32.8295,
+        "hybrid": 41.622
+      }
+    },
+    {
+      "metric": "Coordination overhead O% (turns)",
+      "digits": 0,
+      "paper": {
+        "sas": 0,
+        "independent": 58,
+        "decentralized": 263,
+        "centralized": 285,
+        "hybrid": 515
+      },
+      "ours": {
+        "sas": 0.0,
+        "independent": 214.1854032200865,
+        "decentralized": 297.19129016242283,
+        "centralized": 365.6996950138308,
+        "hybrid": 490.4248528264415
+      }
+    },
+    {
+      "metric": "Message density c",
+      "digits": 2,
+      "paper": {
+        "sas": 0.0,
+        "independent": 0.0,
+        "decentralized": 0.41,
+        "centralized": 0.39,
+        "hybrid": 0.24
+      },
+      "ours": {
+        "sas": 0.0,
+        "independent": 0.13544935322933835,
+        "decentralized": 0.5,
+        "centralized": 0.6037405382354284,
+        "hybrid": 0.6789678535389938
+      }
+    },
+    {
+      "metric": "Redundancy R",
+      "digits": 2,
+      "paper": {
+        "sas": 0.0,
+        "independent": 0.48,
+        "decentralized": 0.5,
+        "centralized": 0.41,
+        "hybrid": 0.46
+      },
+      "ours": {
+        "sas": 0.0,
+        "independent": 0.8111040572491922,
+        "decentralized": 0.8656624859447087,
+        "centralized": 0.8087228006282602,
+        "hybrid": 0.891479973666671
+      }
+    },
+    {
+      "metric": "Success rate S",
+      "digits": 3,
+      "paper": {
+        "sas": 0.466,
+        "independent": 0.37,
+        "decentralized": 0.477,
+        "centralized": 0.463,
+        "hybrid": 0.452
+      },
+      "ours": {
+        "sas": 0.506,
+        "independent": 0.4895,
+        "decentralized": 0.583,
+        "centralized": 0.857,
+        "hybrid": 0.894
+      }
+    },
+    {
+      "metric": "Coordination efficiency Ec",
+      "digits": 3,
+      "paper": {
+        "sas": 0.466,
+        "independent": 0.234,
+        "decentralized": 0.132,
+        "centralized": 0.12,
+        "hybrid": 0.074
+      },
+      "ours": {
+        "sas": 0.506,
+        "independent": 0.15579972684380433,
+        "decentralized": 0.1467806607142857,
+        "centralized": 0.18402417033460758,
+        "hybrid": 0.15141639037047716
+      }
+    },
+    {
+      "metric": "Error amplification A_trace",
+      "digits": 1,
+      "paper": {
+        "sas": 1.0,
+        "independent": 17.2,
+        "decentralized": 7.8,
+        "centralized": 4.4,
+        "hybrid": 5.1
+      },
+      "ours": {
+        "sas": 1.0,
+        "independent": 3.4318846636021734,
+        "decentralized": 4.426661094860009,
+        "centralized": 3.657751776013373,
+        "hybrid": 4.0919348098620985
+      }
+    }
+  ],
+  "validation_source": "Y. Kim et al., Towards a Science of Scaling Agent Systems, arXiv:2512.08296v3, Table 5 and Section 4.4. Used only on the validation card, never in the comparison table.",
+  "validation_power_law": {
+    "paper": {
+      "a": 2.72,
+      "b": 1.724,
+      "r2": 0.974
+    },
+    "ours": {
+      "a": 9.312504214092447,
+      "b": 0.9692589311320605,
+      "r2": 0.9999200534001016
+    }
+  },
+  "ours_raw": {
+    "llm_tokens_used": 0,
+    "verification_ms": 1.13224,
+    "round_trip_ms": 15.445551997593915,
+    "overhead_kim_pct": 7.910398377331052,
+    "overhead_share_pct": 7.331,
+    "memory_slope_bytes_per_agent": 1024.675064587973,
+    "memory_upper_bound_bytes_per_agent": 1294.336,
+    "memory_worst_change_pct": 0.506,
+    "registry_model_bytes_per_agent": 9532.152,
+    "wall_time_exponent": 1.231187453451283,
+    "wall_time_exponent_r2": 0.9856065524432202,
+    "request_exponent": 1.0000000000000002,
+    "request_exponent_r2": 1.0,
+    "token_bytes": 457,
+    "token_issue_ms": 17.194,
+    "join_worst_p95_ms": 45.461,
+    "join_p95_by_rate": {
+      "10": 46.55,
+      "25": 37.63,
+      "50": 68.82,
+      "100": 166.54,
+      "200": 1156.12
+    },
+    "throughput_worst_drop_pct": 51.681,
+    "throughput_errors": 4,
+    "agent_counts": [
+      10,
+      50,
+      100,
+      250,
+      500
+    ],
+    "run_timestamp": "2026-11-03T13:38:19.972708+00:00",
+    "cpu_count": 8
+  }
+}
