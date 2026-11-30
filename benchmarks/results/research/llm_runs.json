@@ -1,0 +1,857 @@
+{
+  "generated_utc": "2026-11-30T20:02:39.070208+00:00",
+  "complete": true,
+  "tasks_done": 12,
+  "labels": {
+    "sas": "Single agent (SAS)",
+    "independent": "Independent MAS",
+    "decentralized": "Decentralized MAS",
+    "centralized": "Centralized MAS",
+    "hybrid": "Hybrid MAS"
+  },
+  "params": {
+    "n": 3,
+    "k": 2,
+    "sas_iters": 3,
+    "orch_rounds": 2,
+    "debate_rounds": 2,
+    "peer_rounds": 1,
+    "concurrency": 3,
+    "peer_chars": 600
+  },
+  "mock": false,
+  "model": "openai/gpt-oss-20b",
+  "tasks_requested": 12,
+  "seed": 20261128,
+  "steps_min": 14,
+  "steps_max": 22,
+  "difficulty": 1,
+  "task_kind": "multi-step stock problems with one exact integer answer",
+  "spent": {
+    "fresh_calls": 0,
+    "replayed_calls": 459,
+    "tokens_this_session": 0,
+    "wall_seconds": 12.0
+  },
+  "per_task": [
+    {
+      "id": 0,
+      "steps": 21,
+      "sas": {
+        "correct": true,
+        "calls": 2,
+        "tokens": 2220,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 2549.1
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 8104,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 4106.6
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 9615,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3046.0
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 9474,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 3574.4
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 12945,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 5224.5
+      }
+    },
+    {
+      "id": 1,
+      "steps": 22,
+      "sas": {
+        "correct": false,
+        "calls": 2,
+        "tokens": 1247,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 978.2
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7026,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2251.4
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 11346,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4778.6
+      },
+      "centralized": {
+        "correct": false,
+        "calls": 14,
+        "tokens": 16457,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 7352.9
+      },
+      "hybrid": {
+        "correct": false,
+        "calls": 20,
+        "tokens": 17245,
+        "messages": 24,
+        "agents": 3,
+        "latency_ms": 7726.4
+      }
+    },
+    {
+      "id": 2,
+      "steps": 16,
+      "sas": {
+        "correct": true,
+        "calls": 2,
+        "tokens": 2612,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 2710.8
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7272,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2898.6
+      },
+      "decentralized": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 10778,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3742.2
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 8555,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 3644.8
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 13311,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 5250.4
+      }
+    },
+    {
+      "id": 3,
+      "steps": 18,
+      "sas": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 3604,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 3071.1
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7565,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 32292.6
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 10319,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3427.3
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 8290,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 2912.3
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 12812,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4118.7
+      }
+    },
+    {
+      "id": 4,
+      "steps": 21,
+      "sas": {
+        "correct": false,
+        "calls": 3,
+        "tokens": 4118,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 3609.1
+      },
+      "independent": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 9168,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 3743.8
+      },
+      "decentralized": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 8928,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3830.6
+      },
+      "centralized": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 5935,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 3215.7
+      },
+      "hybrid": {
+        "correct": false,
+        "calls": 10,
+        "tokens": 14284,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4766.7
+      }
+    },
+    {
+      "id": 5,
+      "steps": 21,
+      "sas": {
+        "correct": false,
+        "calls": 2,
+        "tokens": 1214,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 1034.0
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7372,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2514.5
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 12389,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3850.1
+      },
+      "centralized": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 8033,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 32529.7
+      },
+      "hybrid": {
+        "correct": false,
+        "calls": 10,
+        "tokens": 8551,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4546.2
+      }
+    },
+    {
+      "id": 6,
+      "steps": 22,
+      "sas": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 4339,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 3570.1
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 11292,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 4370.6
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 11121,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 6008.1
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 11011,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 3845.0
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 12290,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4947.0
+      }
+    },
+    {
+      "id": 7,
+      "steps": 21,
+      "sas": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 3280,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 2880.5
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7526,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 3169.5
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 8224,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3303.0
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 14,
+        "tokens": 11713,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4938.4
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 13053,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4212.3
+      }
+    },
+    {
+      "id": 8,
+      "steps": 19,
+      "sas": {
+        "correct": true,
+        "calls": 2,
+        "tokens": 2313,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 1883.7
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 9179,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2677.9
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 10237,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 3326.4
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7387,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 2628.2
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 9790,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 59540.9
+      }
+    },
+    {
+      "id": 9,
+      "steps": 19,
+      "sas": {
+        "correct": true,
+        "calls": 2,
+        "tokens": 2672,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 2217.7
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7314,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2527.2
+      },
+      "decentralized": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 11812,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4788.5
+      },
+      "centralized": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 7819,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 2792.7
+      },
+      "hybrid": {
+        "correct": true,
+        "calls": 10,
+        "tokens": 13875,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 5933.7
+      }
+    },
+    {
+      "id": 10,
+      "steps": 22,
+      "sas": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 3606,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 3274.8
+      },
+      "independent": {
+        "correct": true,
+        "calls": 7,
+        "tokens": 6448,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2530.4
+      },
+      "decentralized": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 11094,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4638.7
+      },
+      "centralized": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 9777,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 4110.5
+      },
+      "hybrid": {
+        "correct": false,
+        "calls": 20,
+        "tokens": 20192,
+        "messages": 24,
+        "agents": 3,
+        "latency_ms": 8720.8
+      }
+    },
+    {
+      "id": 11,
+      "steps": 22,
+      "sas": {
+        "correct": false,
+        "calls": 2,
+        "tokens": 1304,
+        "messages": 0,
+        "agents": 1,
+        "latency_ms": 868.5
+      },
+      "independent": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 5573,
+        "messages": 3,
+        "agents": 3,
+        "latency_ms": 2016.4
+      },
+      "decentralized": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 13359,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4664.9
+      },
+      "centralized": {
+        "correct": false,
+        "calls": 7,
+        "tokens": 5992,
+        "messages": 6,
+        "agents": 3,
+        "latency_ms": 2833.0
+      },
+      "hybrid": {
+        "correct": false,
+        "calls": 10,
+        "tokens": 12073,
+        "messages": 12,
+        "agents": 3,
+        "latency_ms": 4936.4
+      }
+    }
+  ],
+  "summary": {
+    "sas": {
+      "tasks": 12,
+      "agents": 1,
+      "success": 0.6666666666666666,
+      "success_ci95": 0.2667222164363905,
+      "turns": 2.4166666666666665,
+      "turns_sd": 0.5149286505444373,
+      "overhead_pct": 0.0,
+      "messages": 0.0,
+      "message_density": 0.0,
+      "redundancy": 0.0,
+      "redundancy_sd": 0.0,
+      "efficiency": 0.6666666666666666,
+      "error_amp_task": 1.0,
+      "error_amp_trace": 1.0,
+      "tokens": 2710.75,
+      "tokens_sd": 1100.703421784121,
+      "success_per_million_tokens": 245.93439699960035,
+      "depth_rounds": 1.4166666666666667,
+      "depth_critical_path": 2.4166666666666665,
+      "memory_bytes": 5652.25,
+      "memory_bytes_per_agent": 5652.25,
+      "parallel_factor": 1,
+      "successes": 8,
+      "success_wilson_lo": 0.3906175873976139,
+      "success_wilson_hi": 0.8618821601026385
+    },
+    "independent": {
+      "tasks": 12,
+      "agents": 3,
+      "success": 0.8333333333333334,
+      "success_ci95": 0.21086242662684823,
+      "turns": 7.0,
+      "turns_sd": 0.0,
+      "overhead_pct": 189.65517241379314,
+      "messages": 3.0,
+      "message_density": 0.42857142857142855,
+      "redundancy": 0.3180524768172619,
+      "redundancy_sd": 0.2642906800925711,
+      "efficiency": 0.28769841269841273,
+      "error_amp_task": 0.49999999999999983,
+      "error_amp_trace": 3.222222222222222,
+      "tokens": 7819.916666666667,
+      "tokens_sd": 1485.3759523086972,
+      "success_per_million_tokens": 106.56550048487303,
+      "depth_rounds": 2.0,
+      "depth_critical_path": 3.0,
+      "memory_bytes": 17024.083333333332,
+      "memory_bytes_per_agent": 5674.694444444444,
+      "parallel_factor": 3,
+      "successes": 10,
+      "success_wilson_lo": 0.5519636426153274,
+      "success_wilson_hi": 0.9530358523851776
+    },
+    "decentralized": {
+      "tasks": 12,
+      "agents": 3,
+      "success": 0.6666666666666666,
+      "success_ci95": 0.2667222164363905,
+      "turns": 9.0,
+      "turns_sd": 0.0,
+      "overhead_pct": 272.4137931034483,
+      "messages": 12.0,
+      "message_density": 1.3333333333333333,
+      "redundancy": 0.4363226613996127,
+      "redundancy_sd": 0.1679354376616236,
+      "efficiency": 0.1790123456790123,
+      "error_amp_task": 1.0,
+      "error_amp_trace": 4.777777777777778,
+      "tokens": 10768.5,
+      "tokens_sd": 1435.473662720301,
+      "success_per_million_tokens": 61.90896287009952,
+      "depth_rounds": 2.0,
+      "depth_critical_path": 3.0,
+      "memory_bytes": 22217.0,
+      "memory_bytes_per_agent": 7405.666666666667,
+      "parallel_factor": 3,
+      "successes": 8,
+      "success_wilson_lo": 0.3906175873976139,
+      "success_wilson_hi": 0.8618821601026385
+    },
+    "centralized": {
+      "tasks": 12,
+      "agents": 3,
+      "success": 0.5833333333333334,
+      "success_ci95": 0.2789447708511224,
+      "turns": 8.166666666666666,
+      "turns_sd": 2.724746304565331,
+      "overhead_pct": 237.93103448275863,
+      "messages": 7.0,
+      "message_density": 0.8571428571428572,
+      "redundancy": 0.2995205128034441,
+      "redundancy_sd": 0.18234738879999673,
+      "efficiency": 0.17261904761904762,
+      "error_amp_task": 1.2499999999999998,
+      "error_amp_trace": 3.777777777777778,
+      "tokens": 9203.583333333334,
+      "tokens_sd": 2882.8398706305156,
+      "success_per_million_tokens": 63.38111061814692,
+      "depth_rounds": 1.1666666666666667,
+      "depth_critical_path": 3.5,
+      "memory_bytes": 19485.416666666668,
+      "memory_bytes_per_agent": 6495.13888888889,
+      "parallel_factor": 3,
+      "successes": 7,
+      "success_wilson_lo": 0.3195073356553728,
+      "success_wilson_hi": 0.8067425380947535
+    },
+    "hybrid": {
+      "tasks": 12,
+      "agents": 3,
+      "success": 0.5833333333333334,
+      "success_ci95": 0.2789447708511224,
+      "turns": 11.666666666666666,
+      "turns_sd": 3.8924947208076146,
+      "overhead_pct": 382.75862068965523,
+      "messages": 14.0,
+      "message_density": 1.2,
+      "redundancy": 0.4107625627785459,
+      "redundancy_sd": 0.22181262296768198,
+      "efficiency": 0.12083333333333335,
+      "error_amp_task": 1.2499999999999998,
+      "error_amp_trace": 7.0,
+      "tokens": 13368.416666666666,
+      "tokens_sd": 3047.046691122207,
+      "success_per_million_tokens": 43.6351849196801,
+      "depth_rounds": 1.1666666666666667,
+      "depth_critical_path": 4.666666666666667,
+      "memory_bytes": 28341.25,
+      "memory_bytes_per_agent": 9447.083333333334,
+      "parallel_factor": 3,
+      "successes": 7,
+      "success_wilson_lo": 0.3195073356553728,
+      "success_wilson_hi": 0.8067425380947535
+    }
+  },
+  "simulated": {
+    "sas": {
+      "tasks": 2000,
+      "agents": 1,
+      "success": 0.506,
+      "success_ci95": 0.021911888353129218,
+      "turns": 7.0495,
+      "turns_sd": 2.0241290223574127,
+      "overhead_pct": 0.0,
+      "messages": 0.0,
+      "message_density": 0.0,
+      "redundancy": 0.0,
+      "redundancy_sd": 0.0,
+      "efficiency": 0.506,
+      "error_amp_task": 1.0,
+      "error_amp_trace": 1.0,
+      "tokens": 6681.685,
+      "tokens_sd": 2705.879358420505,
+      "success_per_million_tokens": 75.72940059281453,
+      "depth_rounds": 7.0495,
+      "depth_critical_path": 7.0495,
+      "memory_bytes": 3751.1135,
+      "memory_bytes_per_agent": 3751.1135,
+      "parallel_factor": 1
+    },
+    "independent": {
+      "tasks": 2000,
+      "agents": 3,
+      "success": 0.4895,
+      "success_ci95": 0.02190863372736876,
+      "turns": 22.1485,
+      "turns_sd": 6.0723870670722375,
+      "overhead_pct": 214.1854032200865,
+      "messages": 3.0,
+      "message_density": 0.13544935322933835,
+      "redundancy": 0.8111040572491922,
+      "redundancy_sd": 0.12421077354566638,
+      "efficiency": 0.15579972684380433,
+      "error_amp_task": 1.0334008097165992,
+      "error_amp_trace": 3.4318846636021734,
+      "tokens": 20955.055,
+      "tokens_sd": 8117.638075261514,
+      "success_per_million_tokens": 23.359518741420626,
+      "depth_rounds": 7.0495,
+      "depth_critical_path": 8.0495,
+      "memory_bytes": 13393.3405,
+      "memory_bytes_per_agent": 4464.446833333333,
+      "parallel_factor": 3
+    },
+    "decentralized": {
+      "tasks": 2000,
+      "agents": 3,
+      "success": 0.583,
+      "success_ci95": 0.021609433328988525,
+      "turns": 28.0,
+      "turns_sd": 0.0,
+      "overhead_pct": 297.19129016242283,
+      "messages": 14.0,
+      "message_density": 0.5,
+      "redundancy": 0.8656624859447087,
+      "redundancy_sd": 0.13911976230067077,
+      "efficiency": 0.1467806607142857,
+      "error_amp_task": 0.8441295546558706,
+      "error_amp_trace": 4.426661094860009,
+      "tokens": 36640.0,
+      "tokens_sd": 0.0,
+      "success_per_million_tokens": 15.911572052401747,
+      "depth_rounds": 3.0,
+      "depth_critical_path": 10.0,
+      "memory_bytes": 22098.0,
+      "memory_bytes_per_agent": 7366.0,
+      "parallel_factor": 3
+    },
+    "centralized": {
+      "tasks": 2000,
+      "agents": 3,
+      "success": 0.857,
+      "success_ci95": 0.015342619098446001,
+      "turns": 32.8295,
+      "turns_sd": 10.669036691377578,
+      "overhead_pct": 365.6996950138308,
+      "messages": 19.8205,
+      "message_density": 0.6037405382354284,
+      "redundancy": 0.8087228006282602,
+      "redundancy_sd": 0.1288797001473943,
+      "efficiency": 0.18402417033460758,
+      "error_amp_task": 0.2894736842105263,
+      "error_amp_trace": 3.657751776013373,
+      "tokens": 46104.065,
+      "tokens_sd": 24858.805356002904,
+      "success_per_million_tokens": 18.588382607911036,
+      "depth_rounds": 2.9845,
+      "depth_critical_path": 14.9225,
+      "memory_bytes": 27757.258,
+      "memory_bytes_per_agent": 9252.419333333333,
+      "parallel_factor": 3
+    },
+    "hybrid": {
+      "tasks": 2000,
+      "agents": 3,
+      "success": 0.894,
+      "success_ci95": 0.013491578528845317,
+      "turns": 41.622,
+      "turns_sd": 13.279506340384879,
+      "overhead_pct": 490.4248528264415,
+      "messages": 28.26,
+      "message_density": 0.6789678535389938,
+      "redundancy": 0.891479973666671,
+      "redundancy_sd": 0.11901885339064537,
+      "efficiency": 0.15141639037047716,
+      "error_amp_task": 0.21457489878542507,
+      "error_amp_trace": 4.0919348098620985,
+      "tokens": 70684.74,
+      "tokens_sd": 39085.098265011344,
+      "success_per_million_tokens": 12.647708685071205,
+      "depth_rounds": 2.973,
+      "depth_critical_path": 21.559,
+      "memory_bytes": 36769.146,
+      "memory_bytes_per_agent": 12256.382,
+      "parallel_factor": 3
+    }
+  },
+  "simulated_tasks": 2000,
+  "paper": {
+    "turns": {
+      "sas": 7.2,
+      "independent": 11.4,
+      "decentralized": 26.1,
+      "centralized": 27.7,
+      "hybrid": 44.3
+    },
+    "overhead_pct": {
+      "sas": 0,
+      "independent": 58,
+      "decentralized": 263,
+      "centralized": 285,
+      "hybrid": 515
+    },
+    "success": {
+      "sas": 0.466,
+      "independent": 0.37,
+      "decentralized": 0.477,
+      "centralized": 0.463,
+      "hybrid": 0.452
+    },
+    "efficiency": {
+      "sas": 0.466,
+      "independent": 0.234,
+      "decentralized": 0.132,
+      "centralized": 0.12,
+      "hybrid": 0.074
+    }
+  },
+  "paper_source": "Y. Kim et al., Towards a Science of Scaling Agent Systems, arXiv:2512.08296v3, Table 5 and Section 4.4. Used only on the validation card, never in the comparison table."
+}

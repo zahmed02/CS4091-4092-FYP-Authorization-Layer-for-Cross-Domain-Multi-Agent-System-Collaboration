@@ -24,6 +24,10 @@ interface Over {
   llm_ms: number
   overhead_pct: number
   overhead_pct_p95: number
+  overhead_pct_median?: number
+  llm_ms_median?: number
+  overhead_range?: [number, number]
+  passes?: number
   rejected_legit: number
   legit_actions: number
 }
@@ -85,7 +89,8 @@ export function Secured() {
     { label: 'Time to check messages (ms)', hint: 'Domain B, all messages of one task', get: (o) => f(o.check_ms) },
     { label: 'Authorization time per task T_auth (ms)', hint: 'the three rows above added up', get: (o) => f(o.auth_ms, 0) },
     { label: 'Model time per task T_llm (ms)', hint: 'critical path of the design', get: (o) => f(o.llm_ms, 0) },
-    { label: 'Added overhead O%_auth', hint: 'T_auth / T_llm x 100', get: (o) => f(o.overhead_pct, 2) },
+    { label: 'Added overhead O%_auth, typical task', hint: 'median over tasks of T_auth / T_llm x 100, median of the passes, range of the passes in brackets', get: (o) => (o.overhead_pct_median === undefined ? 'n/a' : o.overhead_range ? `${f(o.overhead_pct_median, 2)}  (${f(o.overhead_range[0], 1)}-${f(o.overhead_range[1], 1)})` : f(o.overhead_pct_median, 2)) },
+    { label: 'Added overhead O%_auth, mean', hint: 'mean T_auth / mean T_llm x 100. One very slow model call lowers it', get: (o) => f(o.overhead_pct, 2) },
     { label: 'Added overhead, 95th percentile task', hint: 'the slowest 5% of tasks', get: (o) => f(o.overhead_pct_p95, 2) },
     { label: 'Honest actions wrongly refused', hint: 'should be zero', get: (o) => `${o.rejected_legit} of ${o.legit_actions}` },
   ]
@@ -130,7 +135,7 @@ export function Secured() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.label} className={cn('border-t border-line align-top', r.label.startsWith('Added overhead O') && 'bg-accent/5')}>
+                <tr key={r.label} className={cn('border-t border-line align-top', r.label.startsWith('Added overhead O%_auth, typical') && 'bg-accent/5')}>
                   <td className="sticky left-0 z-10 bg-panel px-4 py-2.5">
                     <p className="font-semibold">{r.label}</p>
                     <p className="mt-0.5 text-[10.5px] leading-snug text-faint">{r.hint}</p>

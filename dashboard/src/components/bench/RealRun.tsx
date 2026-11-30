@@ -48,6 +48,7 @@ interface Data {
   params: Record<string, number>
   spent: { fresh_calls: number; replayed_calls: number; tokens_this_session: number; wall_seconds: number }
   summary?: Record<Arch, Sum>
+  per_task?: Record<string, unknown>[]
   simulated?: Record<Arch, Sum>
   simulated_tasks?: number
   paper: { turns: Record<Arch, number>; overhead_pct: Record<Arch, number>; success: Record<Arch, number>; efficiency: Record<Arch, number> }
@@ -86,6 +87,17 @@ export function RealRun() {
   const sim = data.simulated
   const rows: { label: string; hint: string; get: (a: Arch) => string; low?: boolean }[] = [
     { label: 'Success rate', hint: 'tasks with the exact right answer, with the 95% range (Wilson)', get: (a) => `${f(S[a].success * 100, 0)}%  (${f(S[a].success_wilson_lo * 100, 0)}-${f(S[a].success_wilson_hi * 100, 0)})` },
+    {
+      label: 'Against the single agent',
+      hint: 'tasks it solved that SAS did not / tasks SAS solved that it did not',
+      get: (a) => {
+        if (a === 'sas' || !data.per_task) return 'n/a'
+        const ok = (t: Record<string, unknown>, k: Arch) => (t[k] as { correct: boolean }).correct
+        const better = data.per_task.filter((t) => ok(t, a) && !ok(t, 'sas')).length
+        const worse = data.per_task.filter((t) => !ok(t, a) && ok(t, 'sas')).length
+        return `${better} better, ${worse} worse`
+      },
+    },
     { label: 'LLM calls per task', hint: 'real model calls', get: (a) => f(S[a].turns), low: true },
     { label: 'Overhead O%', hint: '(calls - calls of SAS) / calls of SAS x 100', get: (a) => f(S[a].overhead_pct, 0), low: true },
     { label: 'Messages per call', hint: 'agent to agent transfers / calls', get: (a) => f(S[a].message_density, 2) },

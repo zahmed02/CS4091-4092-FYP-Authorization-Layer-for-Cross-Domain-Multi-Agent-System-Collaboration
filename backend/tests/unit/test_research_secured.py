@@ -128,3 +128,52 @@ def test_stand_in_traces_have_the_shape_of_each_design() -> None:
     assert sum(t.messages for t in traces["hybrid"]) > sum(
         t.messages for t in traces["independent"]
     )
+
+
+def test_typical_task_overhead_ignores_one_very_slow_model_call() -> None:
+    rows = [
+        {
+            "auth_ms": 100.0,
+            "llm_ms": 4000.0,
+            "joins": 3,
+            "checks": 5,
+            "issue_ms": 30.0,
+            "join_ms": 30.0,
+            "check_ms": 40.0,
+            "rejected_legit": 0,
+        }
+        for _ in range(9)
+    ]
+    rows.append({**rows[0], "llm_ms": 60000.0})
+    o = secured.summarize_overhead(rows)
+    assert abs(o["overhead_pct_median"] - 2.5) < 1e-9
+    assert o["overhead_pct"] < 2.0  # the mean is pulled down by the slow task
+
+
+def test_a_timeout_is_retried_and_never_counted_as_an_accepted_attack() -> None:
+    import httpx
+
+    class Flaky(FakeA):
+        calls = 0
+
+        async def issue_token(self, *args, **kwargs):
+            Flaky.calls += 1
+            if Flaky.calls % 2 == 1:
+                raise httpx.ReadTimeout("slow")
+            return await super().issue_token(*args, **kwargs)
+
+    b = FakeB()
+    rows = asyncio.run(secured.measure_attacks(Flaky(b), b, trials=2))
+    assert all(r["accepted_with_ours"] == 0 and r["timeouts"] == 0 for r in rows)
+
+
+def test_median_of_passes_and_range() -> None:
+    a, b = _clients()
+    traces = {arch: [Trace(3, 12, 10000.0)] * 2 for arch in secured.ARCH_IDS}
+    passes = [asyncio.run(secured.measure_overhead(a, b, traces)) for _ in range(3)]
+    merged = secured.combine_passes(passes)
+    for arch in secured.ARCH_IDS:
+        lo, hi = merged[arch]["overhead_range"]
+        assert lo <= merged[arch]["overhead_pct_median"] <= hi
+        assert merged[arch]["passes"] == 3
+        assert merged[arch]["rejected_legit"] == 0

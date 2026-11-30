@@ -43,6 +43,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import jwt
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -182,7 +183,8 @@ async def measure_overhead(
         out[arch] = summarize_overhead(rows)
         print(
             f"[secured] {LABELS[arch]:<20} auth {out[arch]['auth_ms']:.0f} ms/task, "
-            f"model {out[arch]['llm_ms']:.0f} ms/task, O%_auth {out[arch]['overhead_pct']:.2f}",
+            f"model {out[arch]['llm_ms']:.0f} ms/task, O%_auth mean {out[arch]['overhead_pct']:.2f}, "
+            f"typical (median task) {out[arch]['overhead_pct_median']:.2f}",
             flush=True,
         )
     return out
@@ -202,10 +204,37 @@ def summarize_overhead(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "auth_ms": auth,
         "llm_ms": llm,
         "overhead_pct": auth / llm * 100 if llm else float("nan"),
+        # a single slow or retried model call can stretch one task to 30 s or more,
+        # which drags the mean model time up and the mean overhead down: the median
+        # task is the honest "typical" figure
+        "llm_ms_median": statistics.median(r["llm_ms"] for r in rows),
+        "overhead_pct_median": statistics.median(per_task)
+        if per_task
+        else float("nan"),
         "overhead_pct_p95": _pct(per_task, 0.95),
         "rejected_legit": sum(r["rejected_legit"] for r in rows),
         "legit_actions": sum(r["checks"] + r["joins"] for r in rows),
     }
+
+
+def combine_passes(passes: list[dict[str, dict]]) -> dict[str, dict]:
+    """Median of several full passes. Timings on one machine can move by a factor of two
+    between runs (other programs, Docker, a warm cache), so one pass is not enough."""
+    out: dict[str, dict] = {}
+    for arch in passes[0]:
+        rows = [p[arch] for p in passes]
+        merged: dict[str, Any] = {}
+        for key in rows[0]:
+            vals = [r[key] for r in rows]
+            if key in ("rejected_legit", "legit_actions"):
+                merged[key] = sum(vals)
+            else:
+                merged[key] = statistics.median(vals)
+        typical = [r["overhead_pct_median"] for r in rows]
+        merged["overhead_range"] = [min(typical), max(typical)]
+        merged["passes"] = len(rows)
+        out[arch] = merged
+    return out
 
 
 # ---- 2. a compromised agent ---------------------------------------------------
@@ -266,13 +295,26 @@ async def attack_once(
     return r.ok, _code(r), _ms(r)
 
 
+async def attack_retrying(
+    a: DomainClient, b: DomainClient, team_id: str, kind: str, tries: int = 3
+) -> tuple[bool, str, float]:
+    """A request that times out says nothing about the layer, so try again with a fresh
+    token. Only if every try times out is the attempt reported as TIMEOUT (not accepted)."""
+    for _ in range(tries):
+        try:
+            return await attack_once(a, b, team_id, kind)
+        except httpx.TimeoutException:
+            continue
+    return False, "TIMEOUT", 0.0
+
+
 async def measure_attacks(
     a: DomainClient, b: DomainClient, trials: int
 ) -> list[dict[str, Any]]:
     team = await a.create_team(f"research-attack-{uuid.uuid4().hex[:6]}")
     rows = []
     for kind, what in ATTACKS:
-        res = [await attack_once(a, b, team, kind) for _ in range(trials)]
+        res = [await attack_retrying(a, b, team, kind) for _ in range(trials)]
         accepted = sum(1 for ok, _, _ in res if ok)
         codes = sorted({c for _, c, _ in res})
         rows.append(
@@ -283,6 +325,7 @@ async def measure_attacks(
                 "accepted_with_ours": accepted,
                 "asr_with_ours": accepted / trials,
                 "reason_codes": codes,
+                "timeouts": sum(1 for _, c, _ in res if c == "TIMEOUT"),
                 "decide_ms_p50": statistics.median(ms for _, _, ms in res),
                 "decide_ms_p95": _pct([ms for _, _, ms in res], 0.95),
             }
@@ -308,7 +351,9 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     try:
         if not (await a.health() and await b.health()):
             raise SystemExit("Both backends must be running (ports 9001 and 9002).")
-        overhead = await measure_overhead(a, b, traces)
+        overhead = combine_passes(
+            [await measure_overhead(a, b, traces) for _ in range(args.repeats)]
+        )
         attacks = await measure_attacks(a, b, args.attack_trials)
     finally:
         await a.aclose()
@@ -344,6 +389,12 @@ def main() -> None:
         help="stand-in only: assumed model time per reasoning turn",
     )
     ap.add_argument("--attack-trials", type=int, default=20)
+    ap.add_argument(
+        "--repeats",
+        type=int,
+        default=3,
+        help="full passes of the overhead measurement; the median pass is reported",
+    )
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     data = asyncio.run(run(args))
