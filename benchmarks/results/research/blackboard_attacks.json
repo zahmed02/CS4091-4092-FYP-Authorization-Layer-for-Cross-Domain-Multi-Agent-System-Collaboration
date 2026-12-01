@@ -1,0 +1,53 @@
+{
+  "generated_utc": "2026-12-01T15:34:34.662912+00:00",
+  "trials": 20,
+  "window": 16,
+  "attacks": [
+    {
+      "kind": "honest",
+      "what": "Control: a valid agent posts a fresh update (should be accepted)",
+      "legit": true,
+      "attempts": 20,
+      "accepted_layer_alone": 20,
+      "accepted_with_gate": 20,
+      "reasons": [
+        "ACCEPTED"
+      ]
+    },
+    {
+      "kind": "replay",
+      "what": "An old valid update and token are sent again, same state version",
+      "legit": false,
+      "attempts": 20,
+      "accepted_layer_alone": 20,
+      "accepted_with_gate": 0,
+      "reasons": [
+        "DUPLICATE"
+      ]
+    },
+    {
+      "kind": "stale",
+      "what": "A valid agent posts an update made for an earlier state version",
+      "legit": false,
+      "attempts": 20,
+      "accepted_layer_alone": 20,
+      "accepted_with_gate": 0,
+      "reasons": [
+        "STALE_VERSION"
+      ]
+    },
+    {
+      "kind": "replay_old",
+      "what": "A replay after more than the window of newer updates (known limit of the window)",
+      "legit": false,
+      "attempts": 20,
+      "accepted_layer_alone": 20,
+      "accepted_with_gate": 20,
+      "reasons": [
+        "ACCEPTED"
+      ]
+    }
+  ],
+  "note": "The gate is benchmark-side code. The FYP backend today accepts a replayed or stale message that carries a valid token, because the token is still valid. Adopting the gate would need a backend change.",
+  "formula": "ASR = accepted attacks / attempted attacks"
+}

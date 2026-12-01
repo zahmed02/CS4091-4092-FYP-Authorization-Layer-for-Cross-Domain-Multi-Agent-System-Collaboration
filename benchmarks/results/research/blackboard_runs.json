@@ -1,0 +1,395 @@
+{
+  "generated_utc": "2026-12-01T15:32:37.145873+00:00",
+  "complete": true,
+  "labels": {
+    "sas": "Single agent (SAS)",
+    "independent": "Independent MAS",
+    "decentralized": "Decentralized MAS",
+    "centralized": "Centralized MAS",
+    "hybrid": "Hybrid MAS"
+  },
+  "mock": false,
+  "model": "openai/gpt-oss-20b",
+  "tasks_requested": 12,
+  "seed": 20261128,
+  "steps_min": 14,
+  "steps_max": 22,
+  "difficulty": 1,
+  "task_kind": "multi-step stock problems with one exact integer answer",
+  "params": {
+    "keep": 3,
+    "sample_chars": 400,
+    "window": 16
+  },
+  "spent": {
+    "fresh_calls": 117,
+    "replayed_calls": 36,
+    "tokens_this_session": 119060,
+    "wall_seconds": 1152.6
+  },
+  "per_n": {
+    "3": {
+      "agents": 3,
+      "tasks": 12,
+      "successes": 7,
+      "success": 0.5833333333333334,
+      "success_wilson_lo": 0.3195073356553728,
+      "success_wilson_hi": 0.8067425380947535,
+      "calls": 3.8333333333333335,
+      "overhead_pct": 58.620689655172434,
+      "tokens": 3872.5833333333335,
+      "message_density": 1.0,
+      "efficiency": 0.3677536231884058,
+      "memory_bytes": 7777.916666666667,
+      "retained_mean": 761.3333333333334,
+      "retained_max": 1221.0,
+      "bound_bytes": 5966,
+      "checker_rate": 0.8333333333333334,
+      "vs": {
+        "sas": {
+          "better": 1,
+          "worse": 2
+        },
+        "independent": {
+          "better": 0,
+          "worse": 3
+        },
+        "decentralized": {
+          "better": 1,
+          "worse": 2
+        },
+        "centralized": {
+          "better": 1,
+          "worse": 1
+        },
+        "hybrid": {
+          "better": 1,
+          "worse": 1
+        }
+      }
+    },
+    "8": {
+      "agents": 8,
+      "tasks": 12,
+      "successes": 8,
+      "success": 0.6666666666666666,
+      "success_wilson_lo": 0.3906175873976139,
+      "success_wilson_hi": 0.8618821601026385,
+      "calls": 8.916666666666666,
+      "overhead_pct": 268.9655172413793,
+      "tokens": 8928.083333333334,
+      "message_density": 1.0,
+      "efficiency": 0.1806853582554517,
+      "memory_bytes": 17899.166666666668,
+      "retained_mean": 947.5,
+      "retained_max": 1584.0,
+      "bound_bytes": 5966,
+      "checker_rate": 0.9166666666666666,
+      "vs": {
+        "sas": {
+          "better": 0,
+          "worse": 0
+        },
+        "independent": {
+          "better": 0,
+          "worse": 2
+        },
+        "decentralized": {
+          "better": 2,
+          "worse": 2
+        },
+        "centralized": {
+          "better": 1,
+          "worse": 0
+        },
+        "hybrid": {
+          "better": 1,
+          "worse": 0
+        }
+      }
+    }
+  },
+  "tasks_paired": 12,
+  "five": {
+    "sas": {
+      "tasks": 12,
+      "successes": 8,
+      "success": 0.6666666666666666,
+      "calls": 2.4166666666666665,
+      "overhead_pct": 0.0,
+      "tokens": 2710.75,
+      "message_density": 0.0,
+      "efficiency": 0.6666666666666666
+    },
+    "independent": {
+      "tasks": 12,
+      "successes": 10,
+      "success": 0.8333333333333334,
+      "calls": 7.0,
+      "overhead_pct": 189.65517241379314,
+      "tokens": 7819.916666666667,
+      "message_density": 0.42857142857142855,
+      "efficiency": 0.28769841269841273
+    },
+    "decentralized": {
+      "tasks": 12,
+      "successes": 8,
+      "success": 0.6666666666666666,
+      "calls": 9.0,
+      "overhead_pct": 272.4137931034483,
+      "tokens": 10768.5,
+      "message_density": 1.3333333333333333,
+      "efficiency": 0.1790123456790123
+    },
+    "centralized": {
+      "tasks": 12,
+      "successes": 7,
+      "success": 0.5833333333333334,
+      "calls": 8.166666666666666,
+      "overhead_pct": 237.93103448275863,
+      "tokens": 9203.583333333334,
+      "message_density": 0.8571428571428571,
+      "efficiency": 0.17261904761904762
+    },
+    "hybrid": {
+      "tasks": 12,
+      "successes": 7,
+      "success": 0.5833333333333334,
+      "calls": 11.666666666666666,
+      "overhead_pct": 382.75862068965523,
+      "tokens": 13368.416666666666,
+      "message_density": 1.2,
+      "efficiency": 0.12083333333333335
+    }
+  },
+  "five_model": "openai/gpt-oss-20b",
+  "per_task": [
+    {
+      "id": 0,
+      "n3": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 3085,
+        "checked": false,
+        "retained": 886.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 8224,
+        "checked": true,
+        "retained": 998.0
+      }
+    },
+    {
+      "id": 1,
+      "n3": {
+        "correct": false,
+        "calls": 4,
+        "tokens": 4880,
+        "checked": true,
+        "retained": 931.0
+      },
+      "n8": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 10243,
+        "checked": true,
+        "retained": 871.0
+      }
+    },
+    {
+      "id": 2,
+      "n3": {
+        "correct": true,
+        "calls": 4,
+        "tokens": 3925,
+        "checked": true,
+        "retained": 826.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 8703,
+        "checked": true,
+        "retained": 979.0
+      }
+    },
+    {
+      "id": 3,
+      "n3": {
+        "correct": true,
+        "calls": 4,
+        "tokens": 4419,
+        "checked": true,
+        "retained": 835.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 8335,
+        "checked": true,
+        "retained": 895.0
+      }
+    },
+    {
+      "id": 4,
+      "n3": {
+        "correct": false,
+        "calls": 4,
+        "tokens": 3921,
+        "checked": true,
+        "retained": 1221.0
+      },
+      "n8": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 7143,
+        "checked": true,
+        "retained": 429.0
+      }
+    },
+    {
+      "id": 5,
+      "n3": {
+        "correct": true,
+        "calls": 4,
+        "tokens": 3954,
+        "checked": true,
+        "retained": 782.0
+      },
+      "n8": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 6779,
+        "checked": true,
+        "retained": 495.0
+      }
+    },
+    {
+      "id": 6,
+      "n3": {
+        "correct": true,
+        "calls": 4,
+        "tokens": 3305,
+        "checked": true,
+        "retained": 409.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 7528,
+        "checked": true,
+        "retained": 469.0
+      }
+    },
+    {
+      "id": 7,
+      "n3": {
+        "correct": true,
+        "calls": 4,
+        "tokens": 4125,
+        "checked": true,
+        "retained": 342.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 8986,
+        "checked": true,
+        "retained": 869.0
+      }
+    },
+    {
+      "id": 8,
+      "n3": {
+        "correct": true,
+        "calls": 3,
+        "tokens": 3277,
+        "checked": false,
+        "retained": 856.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 8,
+        "tokens": 8886,
+        "checked": false,
+        "retained": 916.0
+      }
+    },
+    {
+      "id": 9,
+      "n3": {
+        "correct": false,
+        "calls": 4,
+        "tokens": 4100,
+        "checked": true,
+        "retained": 887.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 10258,
+        "checked": true,
+        "retained": 1506.0
+      }
+    },
+    {
+      "id": 10,
+      "n3": {
+        "correct": false,
+        "calls": 4,
+        "tokens": 3157,
+        "checked": true,
+        "retained": 343.0
+      },
+      "n8": {
+        "correct": true,
+        "calls": 9,
+        "tokens": 10053,
+        "checked": true,
+        "retained": 1584.0
+      }
+    },
+    {
+      "id": 11,
+      "n3": {
+        "correct": false,
+        "calls": 4,
+        "tokens": 4323,
+        "checked": true,
+        "retained": 818.0
+      },
+      "n8": {
+        "correct": false,
+        "calls": 9,
+        "tokens": 11999,
+        "checked": true,
+        "retained": 1359.0
+      }
+    }
+  ],
+  "predictions": [
+    {
+      "id": "P1",
+      "claim": "Shared state never exceeds the computed bound, at any number of agents",
+      "expected": "retained bytes <= bound for every task and every n",
+      "observed": "n=3: max 1221 of 5966, n=8: max 1584 of 5966. Mean growth n=3 to n=8: +24% (reported, not a pass condition)",
+      "verdict": "held"
+    },
+    {
+      "id": "P2",
+      "claim": "Tokens per task at n=3 are below Centralized and Hybrid",
+      "expected": "tokens < min(Centralized, Hybrid)",
+      "observed": "3873 vs Centralized 9204, Hybrid 13368",
+      "verdict": "held"
+    },
+    {
+      "id": "P3",
+      "claim": "Solves at least as many tasks as the single agent (not worse)",
+      "expected": "successes >= successes of SAS on the same tasks",
+      "observed": "n=3: 7 vs SAS 8, n=8: 8 vs SAS 8",
+      "verdict": "did not hold"
+    }
+  ]
+}
