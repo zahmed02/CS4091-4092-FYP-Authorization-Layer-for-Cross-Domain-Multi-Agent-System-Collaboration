@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { ChartStudio } from '../components/bench/ChartStudio'
 import { Compare, Method } from '../components/bench/Compare'
 import { RealRun } from '../components/bench/RealRun'
+import { Blackboard } from '../components/bench/Blackboard'
 import { Secured } from '../components/bench/Secured'
 import { Research } from '../components/bench/Research'
 import { TargetCards } from '../components/bench/TargetCards'
@@ -54,6 +55,7 @@ export function Benchmarks() {
       <Research />
       <RealRun />
       <Secured />
+      <Blackboard />
       <Method />
     </div>
   )

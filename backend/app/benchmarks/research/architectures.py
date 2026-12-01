@@ -129,6 +129,7 @@ class TaskResult:
     redundancy: float
     agents: int
     latency_ms: float = 0.0  # real runs only: model time on the critical path
+    retained_bytes: float = 0.0  # blackboard design only: shared state kept at the end
 
 
 class Trace:
