@@ -7,24 +7,31 @@ import { Button } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
 import { BENCH } from '../../lib/benchData'
 import { H, W, downloadCsv, downloadPng, downloadSvg, useReplay } from './chartCore'
-import type { ChartSpec, Group } from './charts'
+import type { ChartSpec } from './charts'
 
-const GROUP_COLOR: Record<Group, string> = {
+const GROUP_COLOR: Record<string, string> = {
   Memory: '#34d399',
   Joining: '#38bdf8',
   Verification: '#a78bfa',
   Throughput: '#fb923c',
+  Success: '#34d399',
+  Cost: '#fbbf24',
+  'Against the paper': '#a78bfa',
+  Attacks: '#fb7185',
+  Overhead: '#38bdf8',
+  'Shared state': '#34d399',
+  'Head to head': '#e879f9',
+  'Against the five': '#38bdf8',
 }
-const GROUPS: Group[] = ['Memory', 'Joining', 'Verification', 'Throughput']
 const SPEEDS = [0.5, 1, 2]
 const TONE_COLOR = { ok: '#34d399', bad: '#fb7185', warn: '#fbbf24', neutral: '#94a3cc' }
 
-function Stage({ spec, speed, onSpeed, onDone, autoNote }: { spec: ChartSpec; speed: number; onSpeed: (s: number) => void; onDone: () => void; autoNote: boolean }) {
+function Stage({ spec, speed, onSpeed, onDone, autoNote, footerText }: { spec: ChartSpec; speed: number; onSpeed: (s: number) => void; onDone: () => void; autoNote: boolean; footerText?: string }) {
   const { p, playing, finished, run, toggle, restart, seek } = useReplay(spec.steps, spec.stepMs, speed, onDone)
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const svgRef = useRef<SVGSVGElement>(null)
   const when = BENCH.main.summary?.environment.timestamp_utc.slice(0, 10) ?? ''
-  const footer = `Authorization layer benchmarks, run of ${when}. Source: benchmarks/results`
+  const footer = footerText ?? `Authorization layer benchmarks, run of ${when}. Source: benchmarks/results`
   const name = `benchmark-${spec.id}`
   const tone = TONE_COLOR[spec.verdict.tone]
 
@@ -117,7 +124,7 @@ function Stage({ spec, speed, onSpeed, onDone, autoNote }: { spec: ChartSpec; sp
 
 }
 
-export function ChartStudio({ charts, activeId, onActive }: { charts: ChartSpec[]; activeId: string; onActive: (id: string) => void }) {
+export function ChartStudio({ charts, activeId, onActive, title = 'Graphs, drawn live from the measurements', footer }: { charts: ChartSpec[]; activeId: string; onActive: (id: string) => void; title?: string; footer?: string }) {
   const [speed, setSpeed] = useState(1)
   const [tour, setTour] = useState(false)
   const [round, setRound] = useState(0)
@@ -149,11 +156,11 @@ export function ChartStudio({ charts, activeId, onActive }: { charts: ChartSpec[
     stopTour()
     onActive(id)
   }
-  const groups = useMemo(() => GROUPS.map((g) => ({ g, items: charts.filter((c) => c.group === g) })).filter((x) => x.items.length > 0), [charts])
+  const groups = useMemo(() => [...new Set(charts.map((c) => c.group))].map((g) => ({ g, items: charts.filter((c) => c.group === g) })), [charts])
 
   return (
     <Panel
-      title="Graphs, drawn live from the measurements"
+      title={title}
       icon={<BarChart3 size={16} />}
       glow
       aside={
@@ -171,11 +178,11 @@ export function ChartStudio({ charts, activeId, onActive }: { charts: ChartSpec[
       <div className="mb-5 flex flex-wrap gap-x-6 gap-y-3">
         {groups.map(({ g, items }) => (
           <div key={g} className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold" style={{ color: GROUP_COLOR[g] }}>
+            <span className="text-xs font-bold" style={{ color: GROUP_COLOR[g] ?? '#94a3cc' }}>
               {g}
             </span>
             {items.map((c) => (
-              <button key={c.id} type="button" onClick={() => pick(c.id)} aria-pressed={c.id === spec.id} className={cn('relative rounded-full border px-3 py-1 text-xs font-semibold transition', c.id === spec.id ? 'text-fg' : 'border-line text-dim hover:text-fg')} style={c.id === spec.id ? { borderColor: GROUP_COLOR[g], background: `${GROUP_COLOR[g]}1f` } : undefined}>
+              <button key={c.id} type="button" onClick={() => pick(c.id)} aria-pressed={c.id === spec.id} className={cn('relative rounded-full border px-3 py-1 text-xs font-semibold transition', c.id === spec.id ? 'text-fg' : 'border-line text-dim hover:text-fg')} style={c.id === spec.id ? { borderColor: GROUP_COLOR[g] ?? '#94a3cc', background: `${GROUP_COLOR[g] ?? '#94a3cc'}1f` } : undefined}>
                 {c.tab}
               </button>
             ))}
@@ -184,7 +191,7 @@ export function ChartStudio({ charts, activeId, onActive }: { charts: ChartSpec[
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={`${spec.id}:${round}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-          <Stage spec={spec} speed={speed} onSpeed={setSpeed} onDone={done} autoNote={tour} />
+          <Stage spec={spec} speed={speed} onSpeed={setSpeed} onDone={done} autoNote={tour} footerText={footer} />
         </motion.div>
       </AnimatePresence>
     </Panel>

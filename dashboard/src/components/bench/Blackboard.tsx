@@ -9,11 +9,6 @@ const rawRuns = import.meta.glob('../../../../benchmarks/results/research/blackb
   import: 'default',
   eager: true,
 }) as Record<string, string>
-const rawAtt = import.meta.glob('../../../../benchmarks/results/research/blackboard_attacks.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
 
 const ARCH = ['sas', 'independent', 'decentralized', 'centralized', 'hybrid'] as const
 type Arch = (typeof ARCH)[number]
@@ -67,22 +62,6 @@ interface Runs {
   five: Record<Arch, Five> | null
   predictions?: Pred[]
 }
-interface AttRow {
-  kind: string
-  what: string
-  legit: boolean
-  attempts: number
-  accepted_layer_alone: number
-  accepted_with_gate: number
-  reasons: string[]
-}
-interface Att {
-  trials: number
-  window: number
-  attacks: AttRow[]
-  note: string
-  formula: string
-}
 
 function parse<T>(raw: Record<string, string>): T | null {
   const text = Object.values(raw)[0]
@@ -99,7 +78,6 @@ const pct = (x: number) => `${f(x * 100, 0)}%`
 
 export function Blackboard() {
   const runs = useMemo(() => parse<Runs>(rawRuns), [])
-  const att = useMemo(() => parse<Att>(rawAtt), [])
 
   if (!runs || Object.keys(runs.per_n).length === 0)
     return (
@@ -232,50 +210,6 @@ export function Blackboard() {
         </Panel>
       )}
 
-      {att ? (
-        <Panel title="Replay and stale updates" icon={<ShieldCheck size={16} />}>
-          <div className="space-y-3 text-sm leading-relaxed text-dim">
-            <p>
-              A valid token is not enough to stop an agent that sends an old message again, or a message made for an earlier state. Each attack was sent {att.trials} times. <span className="font-mono text-xs text-faint">{att.formula}</span>
-            </p>
-            <p className="text-xs text-faint">{att.note}</p>
-          </div>
-          <div className="mt-5 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead>
-                <tr className="bg-raised text-left text-xs text-dim">
-                  <th className="px-4 py-3 font-semibold">Case</th>
-                  <th className="px-3 py-3 font-semibold">Token layer alone (real Domain B)</th>
-                  <th className="px-3 py-3 font-semibold text-accent">Token layer + gate</th>
-                  <th className="px-3 py-3 font-semibold">Gate reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                {att.attacks.map((x) => (
-                  <tr key={x.kind} className="border-t border-line align-top">
-                    <td className="px-4 py-2.5">
-                      <p className="font-semibold">{x.kind.replace('_', ' ')}</p>
-                      <p className="mt-0.5 text-[10.5px] leading-snug text-faint">{x.what}</p>
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-[13px] tabular-nums">
-                      {x.accepted_layer_alone} of {x.attempts} accepted
-                    </td>
-                    <td className="bg-accent/5 px-3 py-2.5 font-mono text-[13px] tabular-nums">
-                      {x.accepted_with_gate} of {x.attempts} accepted
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px]">{x.reasons.join(', ')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      ) : (
-        <Panel title="Replay and stale updates" icon={<ShieldCheck size={16} />}>
-          <p className="mb-3 text-sm text-dim">Needs both backends running. From the backend folder:</p>
-          <code className="block rounded-lg border border-line bg-raised px-3 py-2 font-mono text-sm">python -m app.benchmarks.research.blackboard_attacks</code>
-        </Panel>
-      )}
     </div>
   )
 }

@@ -1,12 +1,9 @@
 import { motion } from 'framer-motion'
-import { Gauge, TerminalSquare } from 'lucide-react'
+import { FlaskConical, Gauge, Layers, ShieldAlert, TerminalSquare } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import { ChartStudio } from '../components/bench/ChartStudio'
 import { Compare, Method } from '../components/bench/Compare'
-import { RealRun } from '../components/bench/RealRun'
-import { Blackboard } from '../components/bench/Blackboard'
-import { Secured } from '../components/bench/Secured'
-import { Research } from '../components/bench/Research'
 import { TargetCards } from '../components/bench/TargetCards'
 import { buildCharts } from '../components/bench/charts'
 import type { Group } from '../components/bench/charts'
@@ -41,7 +38,7 @@ export function Benchmarks() {
           <h1 className="flex items-center gap-2 text-2xl font-extrabold">
             <Gauge className="text-accent" /> Benchmarks
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-dim">How the authorization layer performs against the four targets in the project proposal. Everything on this page is read from the measured result files, nothing is typed in by hand.</p>
+          <p className="mt-1 max-w-2xl text-sm text-dim">How the authorization layer performs against the four targets in the project proposal. Everything on this page is read from the measured result files, nothing is typed in by hand. The research comparison, security results and blackboard design have their own pages in the sidebar.</p>
         </div>
         <p className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold">
           {passed} of {total} targets met
@@ -52,11 +49,21 @@ export function Benchmarks() {
         <ChartStudio charts={charts} activeId={activeId} onActive={setActiveId} />
       </div>
       <Compare />
-      <Research />
-      <RealRun />
-      <Secured />
-      <Blackboard />
       <Method />
+      <div className="grid gap-4 md:grid-cols-3">
+        {[
+          { to: '/research', icon: FlaskConical, title: 'Research comparison', text: 'Us against the five designs of Kim et al., with green and red verdicts.' },
+          { to: '/security', icon: ShieldAlert, title: 'Security', text: 'What the layer adds to a task and which attacks it stops.' },
+          { to: '/blackboard', icon: Layers, title: 'Blackboard design', text: 'The candidate shared-board design, tested before it touches the backend.' },
+        ].map((c) => (
+          <NavLink key={c.to} to={c.to} className="rounded-2xl border border-line bg-panel/80 p-4 transition hover:border-accent/60">
+            <p className="flex items-center gap-2 text-sm font-bold">
+              <c.icon size={16} className="text-accent" /> {c.title}
+            </p>
+            <p className="mt-1 text-xs text-dim">{c.text}</p>
+          </NavLink>
+        ))}
+      </div>
     </div>
   )
 }

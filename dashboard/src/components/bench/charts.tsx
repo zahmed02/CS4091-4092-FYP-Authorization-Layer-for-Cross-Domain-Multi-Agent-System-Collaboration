@@ -8,7 +8,7 @@ export type Group = 'Memory' | 'Joining' | 'Verification' | 'Throughput'
 
 export interface ChartSpec {
   id: string
-  group: Group
+  group: string
   tab: string
   title: string
   question: string
