@@ -1,4 +1,4 @@
-import { Gauge, KeyRound, LayoutDashboard, Network, ScrollText } from 'lucide-react'
+import { FlaskConical, Gauge, KeyRound, Layers, LayoutDashboard, Network, ScrollText, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
@@ -44,5 +44,26 @@ export const NAV: NavItem[] = [
     summary: 'Measured results against the proposal targets',
     icon: Gauge,
     color: 'var(--color-bench)',
+  },
+  {
+    path: '/research',
+    label: 'Research',
+    summary: 'Our design against the five published designs: where it wins and where it does not',
+    icon: FlaskConical,
+    color: 'var(--color-research)',
+  },
+  {
+    path: '/security',
+    label: 'Security',
+    summary: 'What the layer adds to a task and which attacks it stops',
+    icon: ShieldAlert,
+    color: 'var(--color-security)',
+  },
+  {
+    path: '/blackboard',
+    label: 'Blackboard',
+    summary: 'The candidate shared-board design, tested before it touches the backend',
+    icon: Layers,
+    color: 'var(--color-blackboard)',
   },
 ]

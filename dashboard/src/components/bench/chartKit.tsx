@@ -217,3 +217,105 @@ export function LineChart({
     </g>
   )
 }
+
+/* ---------- bars ---------- */
+
+export interface BarSeries {
+  name: string
+  color: string
+  /** One value per category. NaN leaves the slot empty, so a category can hold different series. */
+  values: number[]
+  /** Optional colour for single bars, same length as values. Used to paint a bar green or red. */
+  colors?: string[]
+  /** Optional range whiskers, same length as values. */
+  lo?: number[]
+  hi?: number[]
+  opacity?: number
+}
+
+const ease = (t: number) => 1 - (1 - t) ** 3
+
+/** Grouped bars. Category i grows in as `p` reaches i, so the chart is drawn bar by bar. */
+export function BarChart({
+  xs,
+  series,
+  domain,
+  yFmt = compact,
+  valueFmt,
+  xLabel,
+  yLabel,
+  thresholds = [],
+  p,
+  hidden,
+}: {
+  xs: string[]
+  series: BarSeries[]
+  domain: [number, number]
+  yFmt?: (v: number) => string
+  valueFmt?: (v: number) => string
+  xLabel: string
+  yLabel: string
+  thresholds?: Threshold[]
+  p: number
+  hidden: Set<string>
+}) {
+  const n = xs.length
+  const y = yScale(domain, false)
+  const ticks = niceTicks(domain[0], domain[1])
+  const shown = series.filter((s) => !hidden.has(s.name))
+  const cw = PW / n
+  const label = valueFmt ?? yFmt
+  return (
+    <g fontFamily={FONT}>
+      <Axes xs={xs} ticks={ticks} y={y} yFmt={yFmt} xLabel={xLabel} yLabel={yLabel} />
+      {thresholds.map((t) => (
+        <motion.g key={t.label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
+          <line x1={M.l} x2={W - M.r} y1={y(t.y)} y2={y(t.y)} stroke={t.color} strokeWidth={1.6} strokeDasharray="7 5" />
+          <text x={W - M.r - 8} y={y(t.y) - 7} textAnchor="end" fontSize={11} fontWeight={600} fill={t.color}>
+            {t.label}
+          </text>
+        </motion.g>
+      ))}
+      {xs.map((cat, i) => {
+        const here = shown.filter((s) => Number.isFinite(s.values[i]))
+        if (here.length === 0) return null
+        const bw = Math.min(64, (cw * 0.76) / here.length)
+        const x0 = M.l + cw * i + (cw - bw * here.length) / 2
+        const grow = ease(clamp(p - i + 1, 0, 1))
+        return (
+          <g key={cat}>
+            {here.map((s, j) => {
+              const v = s.values[i]
+              const color = s.colors?.[i] ?? s.color
+              const top = y(domain[0] + (v - domain[0]) * grow)
+              const base = y(domain[0])
+              const bx = x0 + j * bw + bw * 0.08
+              const w = bw * 0.84
+              const hi = s.hi?.[i]
+              const lo = s.lo?.[i]
+              const whisker = hi !== undefined && lo !== undefined && Number.isFinite(hi) && Number.isFinite(lo) && grow >= 0.99
+              return (
+                <g key={s.name}>
+                  <title>{`${cat}: ${s.name} ${label(v)}`}</title>
+                  <rect x={bx} y={Math.min(top, base)} width={w} height={Math.max(1.5, Math.abs(base - top))} rx={4} fill={color} opacity={s.opacity ?? 0.92} />
+                  {whisker && (
+                    <g stroke={C.fg} strokeWidth={1.6} opacity={0.75}>
+                      <line x1={bx + w / 2} x2={bx + w / 2} y1={y(lo as number)} y2={y(hi as number)} />
+                      <line x1={bx + w / 2 - 5} x2={bx + w / 2 + 5} y1={y(hi as number)} y2={y(hi as number)} />
+                      <line x1={bx + w / 2 - 5} x2={bx + w / 2 + 5} y1={y(lo as number)} y2={y(lo as number)} />
+                    </g>
+                  )}
+                  {grow >= 0.98 && (
+                    <text x={bx + w / 2} y={(whisker ? y(hi as number) : top) - 7} textAnchor="middle" fontSize={11} fontWeight={700} fill={C.fg}>
+                      {label(v)}
+                    </text>
+                  )}
+                </g>
+              )
+            })}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
