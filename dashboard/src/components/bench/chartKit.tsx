@@ -189,7 +189,7 @@ export function LineChart({
         <g pointerEvents="none">
           <line x1={x(idx)} x2={x(idx)} y1={M.t} y2={M.t + PH} stroke={C.fg} opacity={0.35} strokeDasharray="3 4" />
           {(() => {
-            const w = 190
+            const w = Math.max(190, 70 + Math.max(0, ...shown.map((s) => s.name.length)) * 6.4)
             const h = 30 + shown.length * 18
             const left = x(idx) + 14 + w > W - M.r ? x(idx) - 14 - w : x(idx) + 14
             return (

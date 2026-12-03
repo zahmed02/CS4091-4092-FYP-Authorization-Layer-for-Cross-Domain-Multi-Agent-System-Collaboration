@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-30T20:18:24.208015+00:00",
+  "generated_utc": "2026-12-03T09:10:01.677284+00:00",
   "labels": {
     "sas": "Single agent (SAS)",
     "independent": "Independent MAS",
@@ -18,20 +18,20 @@
       "tasks": 12,
       "agents": 1.0,
       "messages": 0.0,
-      "issue_ms": 20.042308324870344,
-      "join_ms": 29.194300004746765,
+      "issue_ms": 7.401724999946661,
+      "join_ms": 10.690083333353565,
       "check_ms": 0.0,
-      "auth_ms": 49.675316675954186,
+      "auth_ms": 18.091808333300225,
       "llm_ms": 2387.2999999999997,
-      "overhead_pct": 2.0808158453463825,
+      "overhead_pct": 0.7578355603945975,
       "llm_ms_median": 2629.95,
-      "overhead_pct_median": 1.8777937647064458,
-      "overhead_pct_p95": 5.811468052538943,
+      "overhead_pct_median": 0.6632233431194576,
+      "overhead_pct_p95": 2.10018422569771,
       "rejected_legit": 0,
       "legit_actions": 36,
       "overhead_range": [
-        1.858431832910873,
-        1.893527229409751
+        0.6316376106338727,
+        0.8072407836309043
       ],
       "passes": 3
     },
@@ -39,20 +39,20 @@
       "tasks": 12,
       "agents": 3.0,
       "messages": 3.0,
-      "issue_ms": 62.81473333365284,
-      "join_ms": 87.66875833195324,
-      "check_ms": 50.35019166340741,
-      "auth_ms": 202.55859169022492,
+      "issue_ms": 22.0356750000974,
+      "join_ms": 33.031633333393984,
+      "check_ms": 17.56881666665322,
+      "auth_ms": 72.6361250001446,
       "llm_ms": 5424.958333333333,
-      "overhead_pct": 3.7338276027967945,
+      "overhead_pct": 1.3389250301488265,
       "llm_ms_median": 2788.25,
-      "overhead_pct_median": 7.14458270960726,
-      "overhead_pct_p95": 9.72444952235211,
+      "overhead_pct_median": 2.6262072669769547,
+      "overhead_pct_p95": 3.341549295733192,
       "rejected_legit": 0,
       "legit_actions": 216,
       "overhead_range": [
-        6.485424082406406,
-        7.370407285341109
+        2.547031732856008,
+        2.6637475347816544
       ],
       "passes": 3
     },
@@ -60,20 +60,20 @@
       "tasks": 12,
       "agents": 3.0,
       "messages": 12.0,
-      "issue_ms": 59.67544168621922,
-      "join_ms": 83.46282501588576,
-      "check_ms": 195.27818330485994,
-      "auth_ms": 338.4164500069649,
+      "issue_ms": 23.036550000142597,
+      "join_ms": 34.3102250000508,
+      "check_ms": 66.88619166618537,
+      "auth_ms": 124.23296666637877,
       "llm_ms": 4117.033333333334,
-      "overhead_pct": 8.219910372524671,
+      "overhead_pct": 3.0175360898959305,
       "llm_ms_median": 3840.35,
-      "overhead_pct_median": 8.976834884642987,
-      "overhead_pct_p95": 11.34225213961359,
+      "overhead_pct_median": 3.4079631341444685,
+      "overhead_pct_p95": 4.051355876572624,
       "rejected_legit": 0,
       "legit_actions": 540,
       "overhead_range": [
-        8.08848241355817,
-        9.041693563966582
+        2.8503291278983136,
+        3.4323696629385028
       ],
       "passes": 3
     },
@@ -81,20 +81,20 @@
       "tasks": 12,
       "agents": 3.0,
       "messages": 7.0,
-      "issue_ms": 60.5902916577179,
-      "join_ms": 91.92828330560587,
-      "check_ms": 114.96588328736834,
-      "auth_ms": 268.11169158706133,
+      "issue_ms": 23.248716666709395,
+      "join_ms": 33.253691666724684,
+      "check_ms": 40.05910833325288,
+      "auth_ms": 96.56151666668696,
       "llm_ms": 6198.133333333334,
-      "overhead_pct": 4.325684478989286,
+      "overhead_pct": 1.557912866239625,
       "llm_ms_median": 3609.6000000000004,
-      "overhead_pct_median": 7.2110803493782045,
-      "overhead_pct_p95": 9.468449888629438,
+      "overhead_pct_median": 2.5038642075866884,
+      "overhead_pct_p95": 3.3862442640536776,
       "rejected_legit": 0,
       "legit_actions": 360,
       "overhead_range": [
-        6.8525188243080954,
-        7.96137106249693
+        2.2173081855460772,
+        2.675501227243912
       ],
       "passes": 3
     },
@@ -102,20 +102,20 @@
       "tasks": 12,
       "agents": 3.0,
       "messages": 14.0,
-      "issue_ms": 59.835933323483914,
-      "join_ms": 85.88350000597227,
-      "check_ms": 231.30380000414638,
-      "auth_ms": 380.1393917043849,
+      "issue_ms": 24.14296666673484,
+      "join_ms": 33.90422500005267,
+      "check_ms": 84.49691666654265,
+      "auth_ms": 142.54410833333017,
       "llm_ms": 9993.666666666666,
-      "overhead_pct": 3.803802992272288,
+      "overhead_pct": 1.4263444348086807,
       "llm_ms_median": 5085.75,
-      "overhead_pct_median": 6.829706249732775,
-      "overhead_pct_p95": 8.413776189737696,
+      "overhead_pct_median": 2.5596087806879044,
+      "overhead_pct_p95": 3.2699380386181858,
       "rejected_legit": 0,
       "legit_actions": 612,
       "overhead_range": [
-        6.7232309699944794,
-        7.024648076564194
+        2.267158234445523,
+        2.5824208422021284
       ],
       "passes": 3
     }
@@ -131,8 +131,8 @@
         "INVALID_SIGNATURE"
       ],
       "timeouts": 0,
-      "decide_ms_p50": 15.415549976751208,
-      "decide_ms_p95": 16.38540008570999
+      "decide_ms_p50": 6.788599999936196,
+      "decide_ms_p95": 10.308400000212714
     },
     {
       "kind": "out_of_scope",
@@ -144,8 +144,8 @@
         "INSUFFICIENT_SCOPE"
       ],
       "timeouts": 0,
-      "decide_ms_p50": 15.732750005554408,
-      "decide_ms_p95": 17.13930000551045
+      "decide_ms_p50": 7.257550000076662,
+      "decide_ms_p95": 10.129300000244257
     },
     {
       "kind": "wrong_audience",
@@ -157,8 +157,8 @@
         "AUDIENCE_MISMATCH"
       ],
       "timeouts": 0,
-      "decide_ms_p50": 15.804100024979562,
-      "decide_ms_p95": 17.406400060281157
+      "decide_ms_p50": 7.395050000013725,
+      "decide_ms_p95": 10.045699999864155
     },
     {
       "kind": "revoked",
@@ -170,8 +170,8 @@
         "TOKEN_REVOKED"
       ],
       "timeouts": 0,
-      "decide_ms_p50": 14.033599989488721,
-      "decide_ms_p95": 24.629199993796647
+      "decide_ms_p50": 6.884199999831253,
+      "decide_ms_p95": 9.580299999925046
     },
     {
       "kind": "malformed",
@@ -183,8 +183,8 @@
         "MALFORMED_TOKEN"
       ],
       "timeouts": 0,
-      "decide_ms_p50": 17.44495000457391,
-      "decide_ms_p95": 20.93649993184954
+      "decide_ms_p50": 4.919349999909173,
+      "decide_ms_p95": 8.054099999753817
     }
   ],
   "attack_trials": 20,

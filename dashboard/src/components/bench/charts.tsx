@@ -239,7 +239,7 @@ function liveJoinChart(): ChartSpec | null {
       const bw = (BIN / X_MAX) * PW
       return (
         <g fontFamily={FONT}>
-          <Axes xs={[]} ticks={yTicks} y={y} yFmt={(v) => `${v}`} xLabel="Time for one join request" yLabel="Requests" />
+          <Axes xs={[]} ticks={yTicks} y={y} yFmt={(v) => `${Math.round(v)}`} xLabel="Time for one join request" yLabel="Requests" />
           {xTicks.map((t) => (
             <text key={t} x={x(t)} y={H - M.b + 22} textAnchor="middle" fontSize={11} fill={C.text}>
               {t} ms
@@ -396,7 +396,7 @@ function throughputChart(): ChartSpec | null {
         xs={xs}
         series={[{ name: 'Median requests per second', color: C.sky, values: pts.map((q) => q.rps), lo: pts.map((q) => q.lo), hi: pts.map((q) => q.hi) }]}
         domain={[0, top]}
-        yFmt={(v) => `${v}`}
+        yFmt={(v) => `${Math.round(v)}`}
         xLabel="Concurrent agents"
         yLabel="Requests per second"
         thresholds={[{ y: floor, label: `Target floor: ${f1(floor)} req/s (${100 - LIMITS.throughputDropPct}% of the 100-agent rate)`, color: C.rose }]}
@@ -466,7 +466,7 @@ function compareChart(): ChartSpec | null {
         xs={xs}
         series={sets.map((s) => ({ name: s.v.label, color: s.v.color, values: s.pts.map((q) => q.rps) }))}
         domain={[0, top]}
-        yFmt={(v) => `${v}`}
+        yFmt={(v) => `${Math.round(v)}`}
         xLabel="Concurrent agents"
         yLabel="Median requests per second"
         p={p}
