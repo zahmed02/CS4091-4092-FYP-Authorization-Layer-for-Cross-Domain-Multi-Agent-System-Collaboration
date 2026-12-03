@@ -7,7 +7,7 @@ import { Compare, Method } from '../components/bench/Compare'
 import { TargetCards } from '../components/bench/TargetCards'
 import { buildCharts } from '../components/bench/charts'
 import type { Group } from '../components/bench/charts'
-import { BENCH, HAS_DATA } from '../lib/benchData'
+import { CHECKS, HAS_DATA } from '../lib/benchData'
 import { Panel } from '../ui/Panel'
 
 export function Benchmarks() {
@@ -27,7 +27,7 @@ export function Benchmarks() {
     if (c) setActiveId(c.id)
     document.getElementById('bench-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-  const checks = BENCH.main.summary?.checks
+  const checks = CHECKS
   const passed = checks ? Object.values(checks).filter((c) => c?.pass).length : 0
   const total = checks ? Object.values(checks).length : 0
 

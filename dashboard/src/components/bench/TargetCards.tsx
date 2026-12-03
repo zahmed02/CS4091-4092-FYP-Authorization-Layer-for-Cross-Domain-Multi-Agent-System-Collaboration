@@ -2,7 +2,7 @@ import { animate, motion } from 'framer-motion'
 import { Gauge, MemoryStick, ShieldCheck, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { BENCH, LIMITS, VARIANTS } from '../../lib/benchData'
+import { BENCH, CHECKS, LIMITS, THR_BENCH, THR_SETUP } from '../../lib/benchData'
 import { Badge } from '../../ui/Badge'
 import type { Group } from './charts'
 
@@ -29,8 +29,8 @@ interface Card {
 }
 
 function cards(): Card[] {
-  const c = BENCH.main.summary?.checks
-  if (!c) return []
+  const c = CHECKS
+  if (!c.memory_scaling && !c.throughput) return []
   const out: Card[] = []
   if (c.memory_scaling)
     out.push({ group: 'Memory', title: 'Memory stays flat', question: 'Server memory change as agents grow', value: c.memory_scaling.worst_abs_change_pct, unit: '%', limit: LIMITS.memoryPct, limitLabel: `±${LIMITS.memoryPct}% allowed`, pass: c.memory_scaling.pass, icon: MemoryStick, note: `Redis keys: ${c.memory_scaling.redis_keys_min_max.join(' to ')}` })
@@ -39,8 +39,9 @@ function cards(): Card[] {
   if (c.verification_overhead)
     out.push({ group: 'Verification', title: 'Checking is cheap', question: 'Share of a request spent verifying the token', value: c.verification_overhead.overhead_pct, unit: '%', limit: LIMITS.overheadPct, limitLabel: `${LIMITS.overheadPct}% allowed`, pass: c.verification_overhead.pass, icon: ShieldCheck, note: `${c.verification_overhead.mean_verification_ms.toFixed(2)} ms of ${c.verification_overhead.mean_join_round_trip_ms.toFixed(1)} ms` })
   if (c.throughput) {
-    const w4 = BENCH['workers-4'].summary?.checks.throughput?.worst_drop_pct
-    out.push({ group: 'Throughput', title: 'Throughput under load', question: 'Drop in requests per second beyond 100 agents', value: c.throughput.worst_drop_pct, unit: '%', limit: LIMITS.throughputDropPct, limitLabel: `${LIMITS.throughputDropPct}% allowed`, pass: c.throughput.pass, icon: Gauge, note: w4 === undefined ? undefined : `${VARIANTS[2].short}: ${w4.toFixed(1)}%` })
+    const one = BENCH.main.summary?.checks.throughput?.worst_drop_pct
+    const note = THR_BENCH.variant === 'main' || one === undefined ? THR_SETUP.short : `${THR_SETUP.short} (1 worker: ${one.toFixed(1)}%)`
+    out.push({ group: 'Throughput', title: 'Throughput under load', question: 'Drop in requests per second beyond 100 agents', value: c.throughput.worst_drop_pct, unit: '%', limit: LIMITS.throughputDropPct, limitLabel: `${LIMITS.throughputDropPct}% allowed`, pass: c.throughput.pass, icon: Gauge, note })
   }
   return out
 }

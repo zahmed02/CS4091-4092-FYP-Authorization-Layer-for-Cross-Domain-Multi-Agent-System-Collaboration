@@ -1,5 +1,6 @@
 import { BookOpen, ChevronDown, FlaskConical, Scale, Terminal } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
+import { BENCH, CHECKS, THR_SETUP } from '../../lib/benchData'
 import { cn } from '../../lib/cn'
 import { Badge } from '../../ui/Badge'
 import { Panel } from '../../ui/Panel'
@@ -117,6 +118,17 @@ const PAPERS: { ref: string; what: string; reported: string; relation: string }[
   },
 ]
 
+/** The throughput sentence, worded from the result files so it never disagrees with the cards. */
+function throughputLine(): { head: string; body: string } {
+  const t = CHECKS.throughput
+  const one = BENCH.main.summary?.checks.throughput?.worst_drop_pct
+  if (!t) return { head: 'Throughput is not measured yet.', body: 'Run the benchmarks to fill it in.' }
+  const oneWorker = one === undefined || THR_SETUP.id === 'main' ? '' : ` With one worker it falls ${one.toFixed(1)}%.`
+  return t.pass
+    ? { head: 'The throughput target is met.', body: `Worst drop beyond 100 agents is ${t.worst_drop_pct.toFixed(1)}%, against a limit of 20%, with ${THR_SETUP.short} of Domain B on one machine.${oneWorker} Kim et al. also see work grow faster than the number of agents, so a drop at a single worker is expected.` }
+    : { head: 'One target is not met.', body: `Throughput falls ${t.worst_drop_pct.toFixed(1)}% beyond 100 agents, against a limit of 20%, with ${THR_SETUP.short} of Domain B on one machine. Kim et al. also see work grow faster than the number of agents, so a drop is expected. We report the miss and its limits.` }
+}
+
 function fmt(x: number, d: number) {
   return Number.isFinite(x) ? x.toFixed(d) : 'n/a'
 }
@@ -231,7 +243,7 @@ export function Research() {
               <b className="text-fg">The published way to measure overhead is Kim et al.'s O%.</b> It is a ratio to a baseline without the feature. The overhead row above applies that same ratio to our checks, so our 15% rule is now checked against a published definition.
             </li>
             <li>
-              <b className="text-fg">One target is not met.</b> Throughput falls more than 20% beyond 100 agents on one laptop. Kim et al. also see work grow faster than the number of agents, so a drop is expected. We report the miss and its limits.
+              <b className="text-fg">{throughputLine().head}</b> {throughputLine().body}
             </li>
           </ul>
         </Panel>

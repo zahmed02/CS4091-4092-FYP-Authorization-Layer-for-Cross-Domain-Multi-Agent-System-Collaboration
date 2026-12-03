@@ -1,0 +1,9 @@
+Name                       NumberOfCores NumberOfLogicalProcessors
+----                       ------------- -------------------------
+Intel(R) Core(TM) i7-14700            20                        28
+
+
+
+Model          TotalPhysicalMemory
+-----          -------------------
+Precision 3680         34031251456

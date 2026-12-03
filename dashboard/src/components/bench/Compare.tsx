@@ -29,7 +29,7 @@ const ROWS: RowDef[] = [
   { label: 'Join P95 at 100 joins/s', hint: 'arrival rate sweep', unit: 'ms', better: 'low', digits: 1, pick: sweep('100') },
   { label: 'Join P95 at 200 joins/s', hint: 'arrival rate sweep', unit: 'ms', better: 'low', digits: 0, pick: sweep('200') },
   { label: 'Verification share of a request', hint: 'mean over 300 join requests', unit: '%', better: 'low', digits: 1, pick: (v) => BENCH[v].summary?.checks.verification_overhead?.overhead_pct },
-  { label: 'Requests/s at 500 agents', hint: 'median of 3 repeats', unit: 'req/s', better: 'high', digits: 0, pick: (v) => thr(v)?.median_rps_by_agents['500'] },
+  { label: 'Requests/s at 500 agents', hint: 'median of the repeats', unit: 'req/s', better: 'high', digits: 0, pick: (v) => thr(v)?.median_rps_by_agents['500'] },
   { label: 'Worst throughput drop', hint: 'beyond 100 agents, target under 20%', unit: '%', better: 'low', digits: 1, pick: (v) => thr(v)?.worst_drop_pct },
   { label: 'Request errors', hint: 'connection failures during throughput runs', unit: '', better: 'low', digits: 0, pick: (v) => thr(v)?.errors },
 ]
@@ -37,9 +37,9 @@ const ROWS: RowDef[] = [
 export function Compare() {
   const present = VARIANTS.filter((v) => BENCH[v.id].summary)
   return (
-    <Panel title="Three set-ups of Domain B, side by side" icon={<Layers size={16} />}>
+    <Panel title="Set-ups of Domain B, side by side" icon={<Layers size={16} />}>
       <p className="mb-4 text-sm text-dim">
-        The same tests were run with audit logging on (main run), with per-verification audit records off, and with four server workers. Each cell is one run, so small differences can be run-to-run noise. The best value in each row is lit.
+        The same tests were run with audit logging on (main run), with per-verification audit records off, and with four and eight server workers. Each cell is one run, so small differences can be run-to-run noise. The best value in each row is lit.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
@@ -87,6 +87,7 @@ const COMMANDS = [
   ['Quick dry run', 'python -m app.benchmarks.run --quick'],
   ['Run with audit records off (start Domain B with audit_verifications off first)', 'python -m app.benchmarks.run --tag audit-off'],
   ['Four server workers', 'python -m app.benchmarks.multiworker --workers 4 --join-sweep'],
+  ['Eight server workers (start Domain B with --workers 8 first)', 'python -m app.benchmarks.multiworker --workers 8 --repeats 5'],
   ['Redraw the PNG charts', 'python -m app.benchmarks.run --charts-only'],
 ]
 
