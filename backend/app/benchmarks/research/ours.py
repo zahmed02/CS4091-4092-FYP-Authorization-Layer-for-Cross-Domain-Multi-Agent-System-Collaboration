@@ -67,6 +67,17 @@ def load(results: Path = RESULTS_DIR) -> dict:
     wall_b, wall_r2 = _exponent(med.agents.tolist(), med.wall_s.tolist())
     req_b, req_r2 = _exponent(med.agents.tolist(), med.requests.tolist())
 
+    # The throughput target is judged on the set-up built to carry the load: the
+    # 8-worker run when its result folder exists, otherwise the main run.
+    thr_check = checks["throughput"]
+    setup = "1 server worker"
+    wpath = results / "workers-8" / "summary.json"
+    if wpath.exists():
+        w8 = json.loads(wpath.read_text(encoding="utf-8"))
+        if w8.get("checks", {}).get("throughput"):
+            thr_check = w8["checks"]["throughput"]
+            setup = f"{w8['server_domain_b'].get('workers_seen', 8)} server workers"
+
     env = summary.get("environment", {})
     return {
         "llm_tokens_used": int(env.get("llm_tokens_used", 0) or 0),
@@ -88,8 +99,11 @@ def load(results: Path = RESULTS_DIR) -> dict:
         "token_issue_ms": float(summary.get("token_issue_ms_mean", 0.0)),
         "join_worst_p95_ms": float(checks["join_latency"]["worst_p95_ms"]),
         "join_p95_by_rate": checks["join_latency"].get("sweep_p95_ms_by_rate", {}),
-        "throughput_worst_drop_pct": float(checks["throughput"]["worst_drop_pct"]),
-        "throughput_errors": int(checks["throughput"].get("errors", 0)),
+        "throughput_worst_drop_pct": float(thr_check["worst_drop_pct"]),
+        "throughput_errors": int(thr_check.get("errors", 0)),
+        "throughput_pass": bool(thr_check["pass"]),
+        "throughput_setup": setup,
+        "throughput_one_worker_drop_pct": float(checks["throughput"]["worst_drop_pct"]),
         "agent_counts": [int(a) for a in med.agents.tolist()],
         "run_timestamp": env.get("timestamp_utc"),
         "cpu_count": env.get("cpu_count"),

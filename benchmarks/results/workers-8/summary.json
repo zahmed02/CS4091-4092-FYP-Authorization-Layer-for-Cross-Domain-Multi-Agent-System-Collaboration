@@ -1,0 +1,54 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-02T10:24:02.436233+00:00",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 28,
+    "sizes": [
+      10,
+      50,
+      100,
+      250,
+      500
+    ],
+    "per_agent": 15,
+    "repeats": 5
+  },
+  "server_domain_b": {
+    "audit_verifications": true,
+    "workers_seen": 8,
+    "worker_share": {
+      "3516": 23,
+      "3600": 22,
+      "5040": 33,
+      "9008": 20,
+      "10184": 21,
+      "12728": 18,
+      "23020": 32,
+      "24048": 31
+    },
+    "workers_requested": 8
+  },
+  "total_run_seconds": 248.5,
+  "join_sweep_p95_ms_by_rate": {},
+  "checks": {
+    "throughput": {
+      "target": "throughput drop < 20.0% beyond 100 agents",
+      "reference_rps": 367.7,
+      "median_rps_by_agents": {
+        "10": 612.09,
+        "50": 379.23,
+        "100": 367.7,
+        "250": 442.94,
+        "500": 340.45
+      },
+      "drop_pct_by_agents": {
+        "250": -20.462,
+        "500": 7.41
+      },
+      "worst_drop_pct": 7.41,
+      "errors": 6,
+      "pass": true
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-25T12:50:44.334682+00:00",
+  "generated_utc": "2026-12-03T08:20:17.401468+00:00",
   "params": {
     "n": 3,
     "iters_per_round": 3,
@@ -467,10 +467,10 @@
       "better": "low",
       "values": {
         "ours": {
-          "display": "\u2264 1,294",
-          "value": 1294.336,
+          "display": "\u2264 3,293",
+          "value": 3293.184,
           "source": "measured",
-          "note": "Upper bound from the 500-agent run (process memory, 4 KiB pages). A per-agent registry would hold about 9,532 bytes per agent."
+          "note": "Upper bound from the 500-agent run (process memory, 4 KiB pages). A per-agent registry would hold about 9,513 bytes per agent."
         },
         "sas": {
           "display": "3,751",
@@ -549,8 +549,8 @@
       "better": "low",
       "values": {
         "ours": {
-          "display": "7.9",
-          "value": 7.910398377331052,
+          "display": "6.8",
+          "value": 6.7926062078786265,
           "source": "derived",
           "note": "Same formula, but T is time, not turns: T_without is the request time with the verification step taken out"
         },
@@ -886,8 +886,8 @@
       "better": "none",
       "values": {
         "ours": {
-          "display": "1.00 requests; 1.23 time",
-          "value": 1.231187453451283,
+          "display": "1.00 requests; 1.29 time",
+          "value": 1.2940360631280217,
           "source": "measured",
           "note": "Requests grow linearly by design. Wall time was fitted over 10 to 500 agents (R\u00b2 0.99)."
         },
@@ -967,8 +967,8 @@
       "better": "low",
       "values": {
         "ours": {
-          "display": "1.13",
-          "value": 1.13224,
+          "display": "0.63",
+          "value": 0.6266999999999999,
           "source": "measured"
         },
         "sas": {
@@ -1007,7 +1007,7 @@
       "better": "none",
       "values": {
         "ours": {
-          "display": "457 bytes; 17.2 ms",
+          "display": "457 bytes; 10.5 ms",
           "value": 457,
           "source": "measured"
         },
@@ -1167,8 +1167,8 @@
       "better": "low",
       "values": {
         "ours": {
-          "display": "45.5",
-          "value": 45.461,
+          "display": "26.4",
+          "value": 26.404,
           "source": "measured"
         },
         "sas": {
@@ -1207,10 +1207,10 @@
       "better": "low",
       "values": {
         "ours": {
-          "display": "51.7",
-          "value": 51.681,
+          "display": "7.4",
+          "value": 7.41,
           "source": "measured",
-          "note": "Target was under 20%. Not met on one laptop."
+          "note": "Target was under 20%. Met with 8 server workers (one worker: 59.0%)."
         },
         "sas": {
           "display": "Not part of the design",
@@ -1479,30 +1479,33 @@
   },
   "ours_raw": {
     "llm_tokens_used": 0,
-    "verification_ms": 1.13224,
-    "round_trip_ms": 15.445551997593915,
-    "overhead_kim_pct": 7.910398377331052,
-    "overhead_share_pct": 7.331,
-    "memory_slope_bytes_per_agent": 1024.675064587973,
-    "memory_upper_bound_bytes_per_agent": 1294.336,
-    "memory_worst_change_pct": 0.506,
-    "registry_model_bytes_per_agent": 9532.152,
-    "wall_time_exponent": 1.231187453451283,
-    "wall_time_exponent_r2": 0.9856065524432202,
+    "verification_ms": 0.6266999999999999,
+    "round_trip_ms": 9.85290833330661,
+    "overhead_kim_pct": 6.7926062078786265,
+    "overhead_share_pct": 6.361,
+    "memory_slope_bytes_per_agent": 2415.6730155902005,
+    "memory_upper_bound_bytes_per_agent": 3293.184,
+    "memory_worst_change_pct": 1.448,
+    "registry_model_bytes_per_agent": 9513.064,
+    "wall_time_exponent": 1.2940360631280217,
+    "wall_time_exponent_r2": 0.9887396603197045,
     "request_exponent": 1.0000000000000002,
     "request_exponent_r2": 1.0,
     "token_bytes": 457,
-    "token_issue_ms": 17.194,
-    "join_worst_p95_ms": 45.461,
+    "token_issue_ms": 10.513,
+    "join_worst_p95_ms": 26.404,
     "join_p95_by_rate": {
-      "10": 46.55,
-      "25": 37.63,
-      "50": 68.82,
-      "100": 166.54,
-      "200": 1156.12
+      "10": 21.13,
+      "25": 26.02,
+      "50": 43.31,
+      "100": 69.75,
+      "200": 158.59
     },
-    "throughput_worst_drop_pct": 51.681,
-    "throughput_errors": 4,
+    "throughput_worst_drop_pct": 7.41,
+    "throughput_errors": 6,
+    "throughput_pass": true,
+    "throughput_setup": "8 server workers",
+    "throughput_one_worker_drop_pct": 58.964,
     "agent_counts": [
       10,
       50,
@@ -1510,7 +1513,7 @@
       250,
       500
     ],
-    "run_timestamp": "2026-11-03T13:38:19.972708+00:00",
-    "cpu_count": 8
+    "run_timestamp": "2026-12-02T09:51:29.722649+00:00",
+    "cpu_count": 28
   }
 }

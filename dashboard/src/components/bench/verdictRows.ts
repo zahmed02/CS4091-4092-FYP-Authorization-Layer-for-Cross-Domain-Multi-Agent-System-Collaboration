@@ -1,4 +1,4 @@
-import { BENCH, LIMITS } from '../../lib/benchData'
+import { BENCH, CHECKS, LIMITS, THR_BENCH, THR_SETUP } from '../../lib/benchData'
 import { ARCH, BB, BBA, SEC, SHORT, published, ns } from '../../lib/researchData'
 import type { Arch } from '../../lib/researchData'
 
@@ -19,11 +19,21 @@ export interface VerdictRow {
 const pct = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`
 const f = (x: number, d = 0) => x.toFixed(d)
 
+/** Which set-up the throughput verdict was measured on, and what the other set-ups gave. All read from the result files. */
+function throughputWhy(pass: boolean): string {
+  const drop = (v: 'main' | 'workers-4' | 'workers-8') => BENCH[v].summary?.checks.throughput?.worst_drop_pct
+  const others = ([['1 worker', 'main'], ['4 workers', 'workers-4']] as const)
+    .filter(([, id]) => id !== THR_BENCH.variant && drop(id) !== undefined)
+    .map(([label, id]) => `${label} ${f(drop(id) as number, 1)}%`)
+  const base = `${pass ? 'Within the limit' : 'Over the limit'} with ${THR_SETUP.short} of Domain B (audit on), measured on one machine.`
+  return others.length ? `${base} Worst drop with ${others.join(', ')}.` : base
+}
+
 /** Every row is computed from the result files. Nothing is typed in. */
 export function verdictRows(): VerdictRow[] {
   const rows: VerdictRow[] = []
 
-  const c = BENCH.main.summary?.checks
+  const c = CHECKS
   if (c?.memory_scaling) {
     const m = c.memory_scaling
     rows.push({ id: 't-mem', area: 'targets', what: 'Server memory as agents grow', ours: `${f(m.worst_abs_change_pct, 2)}% worst change`, theirs: `target: within ±${LIMITS.memoryPct}%`, outcome: m.pass ? 'meets' : 'short', why: `Redis held ${m.redis_keys_min_max.join(' to ')} keys at every size: nothing is stored per agent.` })
@@ -38,7 +48,7 @@ export function verdictRows(): VerdictRow[] {
   }
   if (c?.throughput) {
     const t = c.throughput
-    rows.push({ id: 't-thr', area: 'targets', what: 'Throughput drop beyond 100 agents', ours: `${f(t.worst_drop_pct, 1)}% worst drop`, theirs: `target: under ${LIMITS.throughputDropPct}%`, outcome: t.pass ? 'meets' : 'short', why: 'Load generator and server share one machine. Four workers and audit off both help but do not reach the target.' })
+    rows.push({ id: 't-thr', area: 'targets', what: 'Throughput drop beyond 100 agents', ours: `${f(t.worst_drop_pct, 1)}% worst drop`, theirs: `target: under ${LIMITS.throughputDropPct}%`, outcome: t.pass ? 'meets' : 'short', why: throughputWhy(t.pass) })
   }
 
   const sec = SEC

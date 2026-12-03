@@ -469,7 +469,8 @@ def build(P: SimParams, with_ours: bool = True) -> dict:
             f"{O['throughput_worst_drop_pct']:.1f}",
             O["throughput_worst_drop_pct"],
             "measured",
-            "Target was under 20%. Not met on one laptop.",
+            f"Target was under 20%. {'Met' if O['throughput_pass'] else 'Not met'} with {O['throughput_setup']}"
+            f" (one worker: {O['throughput_one_worker_drop_pct']:.1f}%).",
         )
         if O
         else na("no results"),

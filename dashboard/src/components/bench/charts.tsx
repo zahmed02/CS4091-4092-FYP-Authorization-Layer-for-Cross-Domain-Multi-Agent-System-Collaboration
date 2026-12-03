@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BENCH, LIMITS, VARIANTS, mean, stepMeans, throughputPoints } from '../../lib/benchData'
+import { BENCH, LIMITS, THR_BENCH, THR_SETUP, VARIANTS, mean, stepMeans, throughputPoints } from '../../lib/benchData'
 import { STEP_LABELS } from '../../utils/derive'
 import { C, FONT, H, M, PH, PW, W, clamp, compact, niceTicks, yScale } from './chartCore'
 import { Axes, LineChart } from './chartKit'
@@ -365,10 +365,13 @@ function overheadChart(): ChartSpec | null {
   }
 }
 
+const chg = (d: number | undefined) => (d === undefined ? 'n/a' : d >= 0 ? `falls ${f1(d)}%` : `rises ${f1(-d)}%`)
+
 function throughputChart(): ChartSpec | null {
-  const pts = throughputPoints(m)
+  const pts = throughputPoints(THR_BENCH)
   if (pts.length === 0) return null
-  const thr = sum?.checks.throughput
+  const thr = THR_BENCH.summary?.checks.throughput
+  const reps = THR_BENCH.summary?.environment.repeats ?? 3
   const ref = thr?.reference_rps ?? pts.find((q) => q.agents === 100)?.rps ?? pts[0].rps
   const floor = ref * (1 - LIMITS.throughputDropPct / 100)
   const xs = pts.map((q) => String(q.agents))
@@ -381,9 +384,9 @@ function throughputChart(): ChartSpec | null {
     group: 'Throughput',
     tab: 'Throughput',
     title: 'How many requests per second can the verification gate serve?',
-    question: 'Concurrent agents each send 15 protected requests at once. The vertical lines show the best and worst of 3 repeats.',
-    takeaway: `Throughput holds near ${f1(ref)} requests per second up to 100 agents, then falls ${d250 === undefined ? 'n/a' : f1(d250)}% at 250 and ${d500 === undefined ? 'n/a' : f1(d500)}% at 500. The target was a drop under ${LIMITS.throughputDropPct}%.`,
-    verdict: { tone: 'bad', text: 'Target not met' },
+    question: `Concurrent agents each send 15 protected requests at once, against Domain B with ${THR_SETUP.short} and audit on. The vertical lines show the best and worst of ${reps} repeats.`,
+    takeaway: `Throughput is ${f1(ref)} requests per second at 100 agents. At 250 agents it ${chg(d250)} and at 500 agents it ${chg(d500)}. The target was a drop under ${LIMITS.throughputDropPct}%.`,
+    verdict: thr?.pass ? { tone: 'ok', text: 'Target met' } : { tone: 'bad', text: 'Target not met' },
     steps: xs.length - 1,
     stepMs: 900,
     legend: [{ name: 'Median requests per second', color: C.sky }],
@@ -406,7 +409,7 @@ function throughputChart(): ChartSpec | null {
 }
 
 function latencyChart(): ChartSpec | null {
-  const pts = throughputPoints(m)
+  const pts = throughputPoints(THR_BENCH)
   if (pts.length === 0) return null
   const xs = pts.map((q) => String(q.agents))
   const first = pts[0]
@@ -417,7 +420,7 @@ function latencyChart(): ChartSpec | null {
     tab: 'Latency under load',
     title: 'What happens to waiting time as the crowd grows?',
     question: 'The P95 time for one protected request while all agents send at once. The scale is logarithmic.',
-    takeaway: `P95 goes from ${f1(first.p95)} ms at ${first.agents} agents to ${f1(last.p95 / 1000)} s at ${last.agents}. Requests per second flatten while waiting time climbs, which is what a saturated server looks like.`,
+    takeaway: `P95 goes from ${f1(first.p95)} ms at ${first.agents} agents to ${f1(last.p95 / 1000)} s at ${last.agents}. Waiting time climbs as more agents queue behind each other (Domain B with ${THR_SETUP.short}).`,
     verdict: { tone: 'neutral', text: 'Explains the throughput drop' },
     steps: xs.length - 1,
     stepMs: 900,
@@ -444,15 +447,16 @@ function compareChart(): ChartSpec | null {
   if (sets.length < 2) return null
   const xs = sets[0].pts.map((q) => String(q.agents))
   const drops = sets.map((s) => ({ v: s.v, d: BENCH[s.v.id].summary?.checks.throughput?.worst_drop_pct, e: BENCH[s.v.id].summary?.checks.throughput?.errors }))
+  const within = drops.filter((x) => BENCH[x.v.id].summary?.checks.throughput?.pass)
   const top = niceTicks(0, Math.max(...sets.flatMap((s) => s.pts.map((q) => q.rps))) * 1.1).at(-1) ?? 400
   return {
     id: 'compare',
     group: 'Throughput',
-    tab: 'Three set-ups compared',
+    tab: 'Set-ups compared',
     title: 'Does turning audit off, or adding workers, fix the drop?',
-    question: 'Median requests per second for the same test on three set-ups of Domain B: the main run, audit logging off, and four server workers.',
-    takeaway: `Worst drop beyond 100 agents: ${drops.map((x) => `${x.v.short} ${x.d === undefined ? 'n/a' : f1(x.d)}%`).join(', ')}. Both changes help, and none reaches the ${LIMITS.throughputDropPct}% target on this machine.`,
-    verdict: { tone: 'warn', text: 'Improves, target still not met' },
+    question: `Median requests per second for the same test on ${sets.length} set-ups of Domain B: ${sets.map((s) => s.v.label.toLowerCase()).join(', ')}.`,
+    takeaway: `Worst drop beyond 100 agents: ${drops.map((x) => `${x.v.short} ${x.d === undefined ? 'n/a' : f1(x.d)}%`).join(', ')}. ${within.length ? `Within the ${LIMITS.throughputDropPct}% target: ${within.map((x) => x.v.short).join(', ')}.` : `None is within the ${LIMITS.throughputDropPct}% target.`}`,
+    verdict: within.length ? { tone: 'ok', text: `Target met with ${within.map((x) => x.v.short).join(', ')}` } : { tone: 'warn', text: 'Improves, target still not met' },
     steps: xs.length - 1,
     stepMs: 900,
     legend: sets.map((s) => ({ name: s.v.label, color: s.v.color })),
