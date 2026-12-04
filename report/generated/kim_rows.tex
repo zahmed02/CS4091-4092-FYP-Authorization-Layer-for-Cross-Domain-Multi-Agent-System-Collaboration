@@ -1,0 +1,25 @@
+\begin{tabular}{|p{3.1cm}|p{2.3cm}|p{1.5cm}|p{1.7cm}|p{1.7cm}|p{1.7cm}|p{1.7cm}|}
+\hline
+\textbf{Attribute} & \textbf{This project} & \textbf{SAS} & \textbf{Indep.} & \textbf{Decentr.} & \textbf{Central.} & \textbf{Hybrid} \\ \hline
+Interaction type & Orchestrated tasks; every domain boundary checks a signed token & One agent, one loop & Parallel agents, answers joined & All-to-all debate, then vote & Orchestrator and sub-agents & Orchestrator plus peer exchange \\ \hline
+Problem the design solves & Who may act, in which domain, until when & How to split reasoning work between agents & How to split reasoning work between agents & How to split reasoning work between agents & How to split reasoning work between agents & How to split reasoning work between agents \\ \hline
+LLM calls & O(0): the check uses no LLM & O(k) & O(nk) + O(1) & O(dnk) + O(1) & O(rnk) + O(r) & O(rnk) + O(r) + O(p) \\ \hline
+Memory held to coordinate & O(1) in agents: the token carries the state & O(k) & O(n*k) & O(d*n*k) & O(r*n*k) & O((r+p)*n*k) \\ \hline
+Sequential depth & 1: one check per request & k & k & d & r & r \\ \hline
+Communication overhead & 0 between agents (each agent talks to the domain) & 0 & 1 & d*n & r*n & r*n + p*m \\ \hline
+LLM calls per task & 0 & 7.0 $\pm$ 2.0 & 22.1 $\pm$ 6.1 & 28.0 $\pm$ 0.0 & 32.8 $\pm$ 10.7 & 41.6 $\pm$ 13.3 \\ \hline
+Sequential depth (rounds) & 1 & 7.0 & 7.0 & 3.0 & 3.0 & 3.0 \\ \hline
+Messages between agents & 0 & 0.0 & 3.0 & 14.0 & 19.8 & 28.3 \\ \hline
+Agents working in parallel & any number & 1 & 3 & 3 & 3 & 3 \\ \hline
+Memory held per agent & $\le$ 3,293 & 3,751 & 4,464 & 7,366 & 9,252 & 12,256 \\ \hline
+LLM tokens per task & 0 & 6,682 & 20,955 & 36,640 & 46,104 & 70,685 \\ \hline
+Coordination overhead O\% & 6.8 & 0 & 214 & 297 & 366 & 490 \\ \hline
+Message density c & 0.00 & 0.00 & 0.14 & 0.50 & 0.60 & 0.68 \\ \hline
+Redundancy R & n/a & 0.00 $\pm$ 0.00 & 0.81 $\pm$ 0.12 & 0.87 $\pm$ 0.14 & 0.81 $\pm$ 0.13 & 0.89 $\pm$ 0.12 \\ \hline
+Success rate S & n/a & 0.506 & 0.489 & 0.583 & 0.857 & 0.894 \\ \hline
+Coordination efficiency Ec & n/a & 0.506 & 0.156 & 0.147 & 0.184 & 0.151 \\ \hline
+Error amplification A\_task & n/a & 1.00 & 1.03 & 0.84 & 0.29 & 0.21 \\ \hline
+Error amplification A\_trace & n/a & 1.00 & 3.43 & 4.43 & 3.66 & 4.09 \\ \hline
+Success per million tokens & n/a & 76 & 23 & 16 & 19 & 13 \\ \hline
+Growth of work with agents (exponent b) & 1.00 requests; 1.29 time & 1 agent & 1.09 & 1.10 & 0.87 & 0.89 \\ \hline
+\end{tabular}

@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[name=a,ybar,bar width=8pt,width=0.45\textwidth,height=4.2cm,symbolic x coords={forged,out of scope,wrong audience,revoked,malformed},xtick=data,x tick label style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},ylabel={attacks accepted (\%)},ymin=0,ymax=115,enlarge x limits=0.15,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2}]
+\addplot[fill=redc!70,draw=redc] coordinates {(forged,100)(out of scope,100)(wrong audience,100)(revoked,100)(malformed,100)};
+\addplot[fill=greenc!70,draw=greenc] coordinates {(forged,0.0)(out of scope,0.0)(wrong audience,0.0)(revoked,0.0)(malformed,0.0)};
+\legend{Published designs (by design),This project}\end{axis}
+\begin{axis}[at={(a.east)},xshift=1.8cm,anchor=west,ybar,bar width=9pt,width=0.38\textwidth,height=4.2cm,symbolic x coords={SAS,Indep.,Decentr.,Central.,Hybrid},xtick=data,x tick label style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},ylabel={$O\%_{\mathrm{auth}}$ (\%)},ymin=0,ymax=18,enlarge x limits=0.15]
+\addplot[fill=bluec!70,draw=bluec] coordinates {(SAS,0.663)(Indep.,2.626)(Decentr.,3.408)(Central.,2.504)(Hybrid,2.560)};
+\addplot[dashed,redc,sharp plot] coordinates {(SAS,15)(Hybrid,15)};\end{axis}
+\end{tikzpicture}

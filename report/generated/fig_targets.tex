@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\begin{axis}[name=a,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={memory change (\%)},title={\footnotesize Eq.~\eqref{eq:mem}},ymin=0,ymax=6,tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25}]
+\addplot[mark=*,tealc] coordinates {(10,0.533)(50,0.991)(100,1.409)(250,1.445)(500,1.448)};
+\addplot[dashed,redc,domain=10:500] {5};\end{axis}
+\begin{axis}[at={(a.east)},xshift=1.3cm,anchor=west,name=b,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={join P95 (ms)},title={\footnotesize Eq.~\eqref{eq:join}},ymin=0,ymax=110,tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25}]
+\addplot[mark=*,bluec] coordinates {(10,21.40)(50,20.94)(100,24.26)(250,26.40)(500,23.81)};
+\addplot[dashed,redc,domain=10:500] {100};\end{axis}
+\begin{axis}[at={(b.east)},xshift=1.3cm,anchor=west,name=c,width=0.25\textwidth,height=4.1cm,xlabel={joins per second},ylabel={join P95 (ms)},title={\footnotesize arrival rate sweep},ymode=log,tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25}]
+\addplot[mark=*,violetc] coordinates {(10,21.13)(25,26.02)(50,43.31)(100,69.75)(200,158.59)};
+\addplot[dashed,redc,domain=10:200] {100};\end{axis}
+\begin{axis}[at={(c.east)},xshift=1.3cm,anchor=west,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={throughput drop (\%)},title={\footnotesize Eq.~\eqref{eq:thr}},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},legend style={font=\tiny,at={(0.03,0.97)},anchor=north west},cycle list={{orangec,mark=*},{yellowc,mark=square*},{violetc,mark=triangle*},{greenc,mark=diamond*}}]
+\addplot coordinates {(100,0.00)(250,29.11)(500,58.96)}; \addlegendentry{1 worker}
+\addplot coordinates {(100,0.00)(250,33.87)(500,25.64)}; \addlegendentry{audit off}
+\addplot coordinates {(100,0.00)(250,18.83)(500,40.83)}; \addlegendentry{4 workers}
+\addplot coordinates {(100,0.00)(250,-20.46)(500,7.41)}; \addlegendentry{8 workers}
+\addplot[dashed,redc,domain=100:500] {20};\end{axis}
+\end{tikzpicture}

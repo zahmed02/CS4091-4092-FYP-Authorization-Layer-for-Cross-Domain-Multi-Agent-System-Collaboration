@@ -1,0 +1,294 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1.7cm,columnsep=0.75cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,graphicx,caption,enumitem,xcolor}
+\usepackage{titlesec}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{topnumber}{4}\setcounter{totalnumber}{6}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.7}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.75}\setcounter{dbltopnumber}{3}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{12pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\setlist{nosep,leftmargin=1.4em}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\normalfont\normalsize\scshape}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\itshape}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.1ex plus .4ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus .3ex}{0.6ex}
+
+\definecolor{tealc}{HTML}{0F9D8A}
+\definecolor{bluec}{HTML}{2B7BD6}
+\definecolor{violetc}{HTML}{7C5CE0}
+\definecolor{orangec}{HTML}{E07B1F}
+\definecolor{yellowc}{HTML}{C99A00}
+\definecolor{greenc}{HTML}{1E9E5A}
+\definecolor{redc}{HTML}{D8435B}
+\definecolor{grayc}{HTML}{6B7280}
+\tikzset{
+  bx/.style={draw=#1,fill=#1!10,rounded corners=2pt,minimum height=9mm,minimum width=24mm,align=center,font=\footnotesize,line width=0.6pt},
+  bd/.style={draw=#1,fill=#1!10,rounded corners=2pt,minimum height=9mm,minimum width=24mm,align=center,font=\footnotesize,line width=0.6pt,dashed},
+  ar/.style={-{Stealth[length=1.8mm]},line width=0.6pt},
+  lb/.style={font=\scriptsize,midway,fill=white,inner sep=1pt},
+}
+\input{generated/macros}
+
+\usepackage{float}
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\LARGE\bfseries Authorization Layer for Cross-Domain Multi-Agent Collaboration:\\ Measured Results and Comparison with Kim et al.\par}
+\vspace{10pt}
+{\large Arsh Omar Mufti (K230648)\quad Zubair Ahmed (K230907)\quad Huzaifa bin Kashif (K230645)\par}
+\vspace{3pt}
+{\normalsize FYP, Supervisor: Ms.\ Sobia Iftikhar, FAST-NUCES, Karachi\par}
+\end{center}
+\vspace{6pt}
+]
+
+\noindent\textsc{\textbf{Abstract}}\\
+We built an authorization layer for agents that work across trust domains. An agent holds a signed capability token, and the receiving domain checks it with seven ordered checks. We measured the layer against the four targets of the project proposal, and we compared it with the base paper of Kim et al.~\cite{kim}, whose five agent designs we ran as code on the same \NumTasks{} tasks with \texttt{\ModelName}. This report lists every reading, both the ones where we are better and the ones where we are not. \NumTargets{} proposal targets and measures are met, we are better on \NumBetter{} comparisons, and we are not better on \NumNot{}. Our own contributions are a cost formula for authorization, an attack success rate, a blackboard with a gate, and a bound on its size that does not depend on the number of agents.
+
+\section{Introduction}
+Agents of one organization increasingly call agents and tools of another. A call that crosses a domain needs an answer to one question: who may do what? The base paper of Kim et al.~\cite{kim} studies how five designs of agent teams scale, and measures cost and success. It does not model an attacker, and it keeps the history of every agent, so its memory grows with the team.
+
+This project adds the missing part. Each agent carries a capability token signed by its home domain, and the other domain verifies it without a central server. We report the layer against the proposal targets, and against the readings of the base paper. Our contributions are:
+\begin{enumerate}
+\item a working cross-domain authorization layer with seven ordered checks, revocation and an audit log;
+\item four new measures: the authorization cost $O\%_{\mathrm{auth}}$, the attack success rate, the size bound $B$ of a shared board, and a gate rule against replay;
+\item a benchmark that runs the five designs of Kim et al.\ and ours on the same tasks, with every value read from result files.
+\end{enumerate}
+
+\section{Proposed System}
+Fig.~\ref{fig:system} shows how the parts fit together.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 14mm]
+\node[bx=tealc] (ag) {\textbf{Agent}\\wants to act};
+\node[bx=bluec,right=of ag] (da) {\textbf{Domain A}\\signs the token\\(Ed25519)};
+\node[bx=violetc,right=22mm of da] (db) {\textbf{Domain B}\\seven ordered\\checks};
+\node[bx=greenc,right=of db] (rs) {\textbf{Resource}\\action runs};
+\node[bd=orangec,below=of db,xshift=-17mm] (rv) {\textbf{Revocation store}\\Redis, fails closed};
+\node[bd=yellowc,below=of db,xshift=17mm] (au) {\textbf{Audit log}\\PostgreSQL, one row\\per check};
+\node[bx=redc,above=of db] (rf) {\textbf{Refused}\\reason code};
+\draw[ar] (ag) -- node[lb,above]{1 ask} (da);
+\draw[ar] (da.south) -- ++(0,-6mm) -| node[lb,pos=.2]{2 signed token} (ag.south);
+\draw[ar] (ag.north) -- ++(0,9mm) -| node[lb,pos=.3,above]{3 request and token} (db.north west);
+\draw[ar] (db) -- node[lb]{allowed} (rs);
+\draw[ar] (db.south west) -- (rv.north);
+\draw[ar] (db.south east) -- (au.north);
+\draw[ar,redc] (db) -- node[lb]{a check fails} (rf);
+\node[font=\scriptsize,align=center,text width=5.5cm,left=4mm of rv,xshift=-1mm] {Domain B holds the public key of Domain A, so no central registry is in the path.};
+\end{tikzpicture}
+\caption{System overview. A signed token is issued by Domain A and verified by Domain B. The dashed boxes are storage; the audit write is the largest throughput cost.}\label{fig:system}
+\end{figure*}
+
+\subsection{Capability tokens and the seven checks}
+A token is an Ed25519 signed JWT of about 457 bytes. It names the agent, the audience domain, the scopes and the expiry. Domain B runs seven ordered checks and stops at the first failure: format, issuer key, signature, expiry, audience, scope and revocation. A refusal carries a reason code such as \texttt{INVALID\_SIGNATURE}, so every decision can be audited.
+
+\subsection{Cross-domain trust and revocation}
+Each domain stores the public keys of its peers. Domains A and B register each other once, so no central registry is needed. A token can be cancelled before it expires with a signed notice that is blocked locally at once and sent to the peers. If the revocation store cannot answer, the request is denied (fail closed).
+
+\subsection{Blackboard with a gate}
+In the five designs of Kim et al., agents message each other and each keeps the history of the others. In our design, shown in Fig.~\ref{fig:board}, agents post structured updates to one board. A post passes the token check, then a gate that tests its version and its id, and only then reaches a board that keeps at most $K$ answers. The gate and the board are benchmark-side code; the FYP backend itself is unchanged.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 10mm]
+\node[font=\footnotesize\bfseries,anchor=west] at (0,2.6) {(a) Published designs: peer messages, no check};
+\node[bx=grayc] (p1) at (1.4,1.5) {\textbf{Agent 1}\\full history};
+\node[bx=grayc] (p2) at (5.4,1.5) {\textbf{Agent 2}\\full history};
+\node[bx=grayc] (p3) at (9.4,1.5) {\textbf{Agent 3}\\full history};
+\node[bx=redc] (pd) at (13.4,1.5) {\textbf{Delivered}\\every message};
+\draw[ar] (p1) -- (p2); \draw[ar] (p2) -- (p3); \draw[ar] (p3) -- (pd);
+\node[font=\scriptsize] at (7.4,0.6) {memory grows with the number of agents, $O(nk)$ to $O((r+p)nk)$};
+\node[font=\footnotesize\bfseries,anchor=west] at (0,-0.3) {(b) This project: token check and gate in front of a bounded board};
+\node[bx=tealc] (a) at (1.4,-1.5) {\textbf{Agents 1..n}\\any number};
+\node[bx=violetc] (t) at (5.4,-1.5) {\textbf{Token check}\\seven checks};
+\node[bx=orangec] (g) at (9.4,-1.5) {\textbf{Gate}\\version, duplicate};
+\node[bx=greenc] (b) at (13.4,-1.5) {\textbf{Board}\\at most $K$ answers};
+\draw[ar] (a) -- (t); \draw[ar] (t) -- (g); \draw[ar] (g) -- (b);
+\node[bd=redc] (r1) at (5.4,-3.1) {\textbf{Refused}\\token reason code};
+\node[bd=redc] (r2) at (9.4,-3.1) {\textbf{Refused}\\DUPLICATE, STALE};
+\node[bd=greenc] (bd) at (13.4,-3.1) {\textbf{Size bound}\\at most $B$ bytes};
+\draw[ar,redc] (t) -- (r1); \draw[ar,redc] (g) -- (r2); \draw[ar,greenc] (b) -- (bd);
+\end{tikzpicture}
+\caption{Peer messaging against the bounded blackboard. The bound $B$ does not contain the number of agents $n$.}\label{fig:board}
+\end{figure*}
+
+\subsection{Benchmark harness}
+Fig.~\ref{fig:harness} shows the benchmark path. The same tasks go to the five designs and to the blackboard. A real model answers, and its calls are recorded. The authorization layer is then measured live on the real Domains A and B, using the shape of each recorded task: how many agents, how many messages, and how long the model took. Every value in this report is written to a result file first and read from it by the tables and graphs.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 12mm]
+\node[bx=tealc] (t) {\textbf{Tasks}\\fixed seed};
+\node[bx=bluec,right=of t] (d) {\textbf{Six designs}\\five published, ours};
+\node[bx=violetc,right=of d] (m) {\textbf{Model}\\real calls, recorded};
+\node[bd=yellowc,below=of m] (l) {\textbf{Call log}\\replayed};
+\node[bx=orangec,below=of d] (ds) {\textbf{Domains A and B}\\measured live};
+\node[bx=greenc,right=22mm of m] (rf) {\textbf{Result files}\\CSV and JSON};
+\node[bx=grayc,below=of rf] (db) {\textbf{Dashboard, report}\\read the files};
+\draw[ar] (t) -- (d); \draw[ar] (d) -- (m); \draw[ar] (m) -- (l); \draw[ar] (d) -- (ds);
+\draw[ar] (l) -| (rf); \draw[ar] (ds) -- ++(0,-6mm) -| (rf);
+\draw[ar] (rf) -- (db);
+\end{tikzpicture}
+\caption{Benchmark path. Nothing in the tables or graphs is typed in by hand.}\label{fig:harness}
+\end{figure*}
+
+\section{Formulas}
+\subsection{Proposal targets}
+Let $n$ be the number of agents, $M(n)$ the resident memory of the verifying server, $t_{\mathrm{join}}$ the time of one join, and $\rho_n$ the requests served per second with $n$ agents. The four targets are
+\begin{align}
+\max_n \left|\tfrac{M(n)-M(0)}{M(0)}\right|\times 100 &\le 5, \label{eq:mem}\\
+P_{95}(t_{\mathrm{join}}) &< 100\ \mathrm{ms}, \label{eq:join}\\
+V\% = \tfrac{t_{\mathrm{verify}}}{t_{\mathrm{request}}}\times 100 &< 15, \label{eq:ver}\\
+D = \max_{n>100}\tfrac{\rho_{100}-\rho_n}{\rho_{100}}\times 100 &< 20. \label{eq:thr}
+\end{align}
+Here $t_{\mathrm{verify}}$ is the time of the seven checks and $t_{\mathrm{request}}$ the time of the whole protected request.
+
+\subsection{Measures of the base paper}
+Kim et al.\ define the coordination overhead $O\%$ from the number of turns, the efficiency $E_c$ from success $S$ and calls $T$ relative to the single agent, and the memory of each design as a complexity class that grows with $n$ (their Table~2):
+\begin{align}
+O\% &= \tfrac{T_{\mathrm{MAS}}-T_{\mathrm{SAS}}}{T_{\mathrm{SAS}}}\times 100, \label{eq:o}\\
+E_c &= \tfrac{S}{T/T_{\mathrm{SAS}}}. \label{eq:ec}
+\end{align}
+
+\subsection{New measures}
+We apply the same ratio to the time spent authorizing a task, and we add an attack count, a bound on the board and a gate rule:
+\begin{align}
+O\%_{\mathrm{auth}} &= \tfrac{T_{\mathrm{auth}}}{T_{\mathrm{llm}}}\times 100, \label{eq:oa}\\
+T_{\mathrm{auth}} &= t_{\mathrm{issue}} + t_{\mathrm{join}} + \textstyle\sum_m t_{\mathrm{check}}(m), \label{eq:tauth}\\
+\mathrm{ASR} &= \tfrac{a_{\mathrm{acc}}}{a_{\mathrm{att}}}, \label{eq:asr}\\
+B &= G + 200 + K(42+4C) + 40\,W, \label{eq:b}\\
+\mathrm{accept}(u,v) &\iff v=v_t \wedge u\notin\mathcal{W}_t, \label{eq:gate}\\
+Y &= \tfrac{S}{\tau}\times 10^{6}. \label{eq:y}
+\end{align}
+$T_{\mathrm{llm}}$ is the recorded model time of the same task. $a_{\mathrm{acc}}$ and $a_{\mathrm{att}}$ are the attacks accepted and attempted. $K$ is the number of answers kept, $C$ the characters kept per answer, $W$ the number of update ids the gate remembers, and $G$ a fixed part. $u$ is the id of an update, $v$ the version it was made for, $v_t$ the current version, and $\mathcal{W}_t$ the last $W$ accepted ids. $\tau$ is the tokens of a task. Eq.~\eqref{eq:oa} is an upper bound, because it adds the checks one after another while a real design runs many at once. $B$ does not contain $n$.
+
+\section{Experimental Setup}
+All benchmark runs were made on one Windows machine (Dell Precision 3680, Intel i7-14700, 32~GB), with both domains, PostgreSQL and Redis on the same host, so network time is not included. The four targets were run with agent counts from 10 to 500, with three repeats for throughput. Four set-ups of Domain B were run: audit logging on with one worker, audit logging off, and four and eight server workers.
+
+The five designs of Kim et al.\ (single agent, independent, decentralized, centralized, hybrid) and our blackboard were run on the same \NumTasks{} tasks with \texttt{\ModelName}, a fixed seed and a recorded call log. The attack run sends five attacks 20 times each, from a compromised agent inside each design, to the real Domain B. The blackboard attack run sends four cases 20 times each, with a gate window of 16 updates. Success rates on \NumTasks{} tasks have wide 95\% ranges, so no ranking of success is claimed.
+
+\section{Results and Discussion}
+\subsection{Proposal targets}
+Table~\ref{tab:targets} gives the four targets. Memory, join time and verification share are met in the main run. Throughput is not met with one server worker and is met with eight, so the result is worded as met with eight server workers. Table~\ref{tab:setups} lists every set-up, including the cells that were not measured, which are targets for FYP-2. Turning the audit write off raises the requests per second at 500 agents about fivefold, so the audit record is the main throughput cost.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{The four proposal targets.}\label{tab:targets}
+\resizebox{\columnwidth}{!}{\input{generated/targets}}
+\end{table}
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{All set-ups of Domain B. Not measured cells are FYP-2 targets.}\label{tab:setups}
+\resizebox{\columnwidth}{!}{\input{generated/setups}}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\input{generated/fig_targets}
+\caption{The four targets. Dashed lines are the limits. The throughput drop is shown for each set-up of Domain B.}\label{fig:targets}
+\end{figure*}
+
+\subsection{Readings of the base paper and our re-run}
+Table~\ref{tab:kim} puts the readings of Kim et al.\ (their Table~5 and Section~4.4) next to our re-run of the same five designs. The two agree in the order of the calls and of the overhead, and differ in size, because we use a different model and a smaller task set. Table~\ref{tab:attrs} lists every design attribute of the comparison, with the complexity classes of their Table~2 and our own column. The entries marked n/a are not defined for an authorization layer.
+
+
+\subsection{Real-model run: the five designs and the blackboard}
+Table~\ref{tab:real} gives the readings on the same \NumTasks{} tasks. Among the multi-agent designs, the blackboard uses the fewest tokens and calls, and has the highest $E_c$ and the highest yield $Y$ (Fig.~\ref{fig:kim}). It does not solve more tasks than the best published design (independent), and the single agent, which is a reference and not a multi-agent design, is cheaper and has a higher $E_c$. These are listed as not better in Table~\ref{tab:verdict}.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Real-model run. $E_c$ is the efficiency of Eq.~\eqref{eq:ec}, $Y$ the success per million tokens of Eq.~\eqref{eq:y}.}\label{tab:real}
+\resizebox{\columnwidth}{!}{\input{generated/real_run}}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\input{generated/fig_kim}
+\caption{The four published multi-agent designs, the single agent (SAS, reference) and the blackboard (Board, 3 agents). Lower is better for tokens and calls, higher for $E_c$.}\label{fig:kim}
+\end{figure*}
+
+\subsection{Security}
+Table~\ref{tab:attacks} lists the five attacks. The published designs have no authorization step, so every message is delivered and their rate is 100\% by design, not by measurement. Our layer accepted none, and refused no honest action (Table~\ref{tab:cost}). Table~\ref{tab:gate} shows replay and stale updates: the token layer alone accepts all of them, because a replayed token is still valid, and the gate stops them. A replay older than the last 16 updates still gets through, which is a known limit of the window.
+
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Replay and stale updates, 20 trials each.}\label{tab:gate}
+\resizebox{\columnwidth}{!}{\input{generated/gate}}
+\end{table}
+
+
+\begin{figure*}[!t]
+\centering
+\input{generated/fig_security}
+\caption{Left: attacks accepted. Right: median authorization cost per task against the 15\% limit (dashed).}\label{fig:security}
+\end{figure*}
+
+\subsection{Every measure and its verdict}
+Table~\ref{tab:verdict} gathers every reading in one place, including those on which we are not better and those that were not computed. A design is called better only if it beats all four multi-agent designs of Kim et al.; the single agent is a reference.
+
+
+\section{Conclusion and Future Work}
+The layer meets the four proposal targets, with throughput met at eight server workers. It stops all 100 attacks of five kinds without refusing an honest action, and costs 0.66\% to 3.41\% of a task as an upper bound. A blackboard with a token check and a gate is cheaper than the four multi-agent designs of Kim et al.\ and keeps its state under a bound that does not depend on the number of agents. It does not solve more tasks, and it does not beat the single agent on cost, and we do not claim either.
+
+The items below were not computed and are the targets for FYP-2: (i) more than \NumTasks{} tasks, so that the 95\% ranges of success separate; (ii) the gate inside the FYP backend, with a per-token counter that closes the replay beyond the window; (iii) eight workers on the second machine and more throughput repeats, because the measure is noisy; (iv) the benchmarks of Kim et al.\ in place of stock problems; (v) redundancy and error amplification for the blackboard, listed in Table~\ref{tab:nc}.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Measures of Kim et al.\ not computed for the authorization layer.}\label{tab:nc}
+\input{generated/not_computed}
+\end{table}
+
+\begin{thebibliography}{9}\small
+\bibitem{kim} Y.\ Kim et al., \emph{Towards a Science of Scaling Agent Systems}, arXiv:2512.08296v3, 2026.
+\end{thebibliography}
+\clearpage
+\onecolumn
+\section*{Appendix: Full Tables}
+\addcontentsline{toc}{section}{Appendix}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Base paper (Paper rows, Kim et al.) against our re-run of the same designs (Re-run rows).}\label{tab:kim}
+\input{generated/kim_readings}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Every design attribute: complexity classes of Kim et al.\ (Table~2), values counted from the run, and security properties.}\label{tab:attrs}
+\input{generated/kim_rows}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Attacks from a compromised agent against the real Domain B, 20 trials each.}\label{tab:attacks}
+\input{generated/attacks}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{All measures with their verdict. Better: ours beats the base paper or the token layer alone. Target met: a proposal target or our own limit.}\label{tab:verdict}
+\input{generated/verdicts}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Time added by the layer to one task, in ms. $O\%_{\mathrm{auth}}$ is the median over tasks (Eq.~\eqref{eq:oa}), with the mean and the 95th percentile.}\label{tab:cost}
+\input{generated/layer_cost}
+\end{table}
+
+
+\end{document}

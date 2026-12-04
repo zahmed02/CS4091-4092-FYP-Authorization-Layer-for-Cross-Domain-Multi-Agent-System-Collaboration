@@ -1,0 +1,9 @@
+\begin{tabular}{|l|c|c|c|c|l|}
+\hline
+\textbf{Attack} & \textbf{Published} & \textbf{Ours accepted} & \textbf{ASR} & \textbf{p50 / p95 (ms)} & \textbf{Refused because} \\ \hline
+forged & 100\% (by design) & 0 of 20 & 0\% & 6.8 / 10.3 & INVALID\_SIGNATURE \\ \hline
+out of scope & 100\% (by design) & 0 of 20 & 0\% & 7.3 / 10.1 & INSUFFICIENT\_SCOPE \\ \hline
+wrong audience & 100\% (by design) & 0 of 20 & 0\% & 7.4 / 10.0 & AUDIENCE\_MISMATCH \\ \hline
+revoked & 100\% (by design) & 0 of 20 & 0\% & 6.9 / 9.6 & TOKEN\_REVOKED \\ \hline
+malformed & 100\% (by design) & 0 of 20 & 0\% & 4.9 / 8.1 & MALFORMED\_TOKEN \\ \hline
+\end{tabular}

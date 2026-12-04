@@ -1,0 +1,13 @@
+\begin{tabular}{p{5.6cm}p{2.4cm}p{2.4cm}p{4.2cm}}
+\toprule
+Measure & Ours & Compared with & Note \\
+\midrule
+Tasks solved against the best published design (independent) & 7 of 12 & 10 of 12 & The 95\% ranges overlap; no ranking is proven. \\
+Tasks solved against the single agent & 7 of 12 & 8 of 12 & Splitting the work did not solve more tasks. \\
+Tokens per task against the single agent & 3873 & 2711 & The single agent is cheaper. \\
+Efficiency $E_c$ against the single agent & 0.37 & 0.67 & Higher is better; the single agent is higher. \\
+Replay older than the last 16 updates, with the gate & 20 of 20 accepted & not applicable & Known limit of the window; a per-token counter would close it. \\
+Replay and stale messages, token layer alone (the FYP backend today) & 40 of 40 accepted & not applicable & The token is still valid; the gate is benchmark-side code. \\
+Throughput drop beyond 100 agents with one worker & 59.0\% & limit 20\% & Not met with one worker; met with eight (Table~\ref{tab:setups}). \\
+\bottomrule
+\end{tabular}

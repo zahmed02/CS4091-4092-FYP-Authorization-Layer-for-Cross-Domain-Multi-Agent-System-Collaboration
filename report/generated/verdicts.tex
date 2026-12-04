@@ -1,0 +1,28 @@
+\begin{tabular}{|p{3.6cm}|p{2.6cm}|p{3.8cm}|p{2.0cm}|}
+\hline
+\textbf{Measure} & \textbf{Ours} & \textbf{Compared with} & \textbf{Verdict} \\ \hline
+Success rate, 12 tasks & 7/12 & 10/12 (best MAS) & Not better \\ \hline
+Tokens per task & 3873 & 7820 (best MAS) & Better \\ \hline
+Model calls per task & 3.8 & 7.0 (best MAS) & Better \\ \hline
+Efficiency $E_c$ & 0.37 & 0.29 (best MAS) & Better \\ \hline
+Success per million tokens & 151 & 107 (best MAS) & Better \\ \hline
+Tokens per task & 3873 & 2711 (single agent) & Not better \\ \hline
+Efficiency $E_c$ & 0.37 & 0.67 (single agent) & Not better \\ \hline
+Shared state bound & 1584 of 5966 bytes & grows with $n$ & Better \\ \hline
+Attacks accepted & 0 of 100 & 100\% (no check, by design) & Better \\ \hline
+Honest actions refused & 0 & not applicable & Target met \\ \hline
+Layer cost per task, $O\%_{\mathrm{auth}}$ & 0.66 to 3.41\% & limit 15\% & Target met \\ \hline
+Replay and stale accepted & 0 of 40 with the gate & 40 of 40 token alone & Better \\ \hline
+Replay older than $W=16$ updates & 20 of 20 accepted & not applicable & Not better \\ \hline
+Memory change & 1.45\% & limit 5\% & Target met \\ \hline
+Join time P95 & 26.4 ms & limit 100 ms & Target met \\ \hline
+Verification share & 6.4\% & limit 15\% & Target met \\ \hline
+Throughput drop, 1 worker & 59.0\% & limit 20\% & Target not met \\ \hline
+Throughput drop, 8 workers & 7.4\% & limit 20\% & Target met \\ \hline
+Redundancy R & not computed & defined for reasoning & FYP-2 \\ \hline
+Success rate S & not computed & defined for reasoning & FYP-2 \\ \hline
+Coordination efficiency Ec & not computed & defined for reasoning & FYP-2 \\ \hline
+Error amplification A\_task & not computed & defined for reasoning & FYP-2 \\ \hline
+Error amplification A\_trace & not computed & defined for reasoning & FYP-2 \\ \hline
+Success per million tokens & not computed & defined for reasoning & FYP-2 \\ \hline
+\end{tabular}

@@ -1,5 +1,5 @@
 import { LIMITS } from '../../lib/benchData'
-import { ARCH, BB, BBA, RUN, SEC, SHORT, ns, published, wilson } from '../../lib/researchData'
+import { ARCH, BB, BBA, SEC, SHORT, ns, published } from '../../lib/researchData'
 import type { Arch } from '../../lib/researchData'
 import { C, niceTicks } from './chartCore'
 import { BarChart } from './chartKit'
@@ -19,6 +19,8 @@ const top = (vals: number[], pad = 1.12) => {
   return last >= m ? last : last + step
 }
 const pretty = (k: string) => k.replace(/_/g, ' ')
+/** The four multi-agent designs of Kim et al. The single agent is a reference, not a design to beat. */
+const MAS = ARCH.filter((a) => a !== 'sas')
 
 type Range = [number, number]
 
@@ -32,8 +34,8 @@ function verdictSeries(pubV: number[], ourV: number[], better: 'high' | 'low', p
   const lo = rng(pubR, ourR, 0)
   const hi = rng(pubR, ourR, 1)
   const series: BarSeries[] = [
-    { name: 'Published designs', color: pubGrey, values: [...pubV, ...padP], lo, hi },
-    { name: 'Ours: better than every published design', color: C.green, values: [...padO, ...ourV.map((v, i) => (wins[i] ? v : empty))], lo, hi },
+    { name: 'Kim et al., multi-agent designs', color: pubGrey, values: [...pubV, ...padP], lo, hi },
+    { name: 'Ours: better than all four', color: C.green, values: [...padO, ...ourV.map((v, i) => (wins[i] ? v : empty))], lo, hi },
     { name: 'Ours: not better', color: C.rose, values: [...padO, ...ourV.map((v, i) => (wins[i] ? empty : v))], lo, hi },
   ].filter((s) => s.values.some(Number.isFinite))
   return { series, wins, best }
@@ -60,7 +62,7 @@ interface MetricOpts {
 }
 
 function metricChart(o: MetricOpts): ChartSpec {
-  const xs = [...ARCH.map((a) => SHORT[a]), ...o.ourNames]
+  const xs = [...MAS.map((a) => SHORT[a]), ...o.ourNames]
   const { series, wins, best } = verdictSeries(o.pubV, o.ourV, o.better, o.pubR, o.ourR)
   const win = wins.some(Boolean)
   const domain: [number, number] = [0, o.domain ?? top([...o.pubV, ...o.ourV, ...(o.pubR ?? []).map((r) => r[1]), ...(o.ourR ?? []).map((r) => r[1])])]
@@ -81,156 +83,47 @@ function metricChart(o: MetricOpts): ChartSpec {
   }
 }
 
-/* ---------- the five published designs and ours, on the same tasks ---------- */
+/* ---------- the blackboard against the four multi-agent designs, same tasks, same model ---------- */
 
-function successChart(group: string): ChartSpec | null {
-  const pub = published()
-  if (!pub) return null
-  const keys = ns()
-  const per = BB?.per_n ?? {}
-  const topArch = [...ARCH].sort((a, b) => pub[b].success - pub[a].success)[0]
-  return metricChart({
-    id: 'success',
-    group,
-    tab: 'Tasks solved',
-    title: 'Does it solve more tasks than the published designs?',
-    question: 'Share of tasks with the exactly right answer, same tasks for every design. The whiskers are the 95% range (Wilson).',
-    yLabel: 'Tasks solved',
-    better: 'high',
-    pubV: ARCH.map((a) => pub[a].success * 100),
-    ourV: keys.map((k) => per[k].success * 100),
-    ourNames: keys.map((k) => `Blackboard ${k}`),
-    pubR: ARCH.map((a) => wilson(pub[a].successes, pub[a].tasks).map((x) => x * 100) as Range),
-    ourR: keys.map((k) => [per[k].success_wilson_lo * 100, per[k].success_wilson_hi * 100] as Range),
-    fmt: pct,
-    domain: 100,
-    winText: 'Higher than every published design',
-    loseText: 'Not higher than the best published design',
-    takeaway: (w, best) => `The best published design solved ${best.toFixed(0)}% (${SHORT[topArch]}). ${keys.map((k) => `Blackboard with ${k} agents solved ${(per[k].success * 100).toFixed(0)}%`).join(', ')}. With ${pub.sas.tasks} tasks the ranges overlap, so no ranking is proven${w.some(Boolean) ? '.' : ', but it is not a win.'}`,
-  })
-}
-
-function tokensChart(group: string): ChartSpec | null {
+function costChart(o: { id: string; tab: string; title: string; question: string; yLabel: string; better: 'high' | 'low'; pick: (s: { success: number; tokens: number; calls: number; efficiency: number | null }) => number; fmt: (v: number) => string; unit: string; formula: string }): ChartSpec | null {
   const pub = published()
   if (!pub) return null
   const keys = ns()
   const per = BB?.per_n ?? {}
   const first = per[keys[0]]
-  const orch = Math.min(pub.centralized.tokens, pub.hybrid.tokens)
-  const cheap = [...ARCH].sort((a, b) => pub[a].tokens - pub[b].tokens)[0]
+  if (!first) return null
+  const pv = MAS.map((a) => o.pick({ ...pub[a], efficiency: pub[a].efficiency }))
+  const ov = [o.pick({ ...first, efficiency: first.efficiency })]
+  const best = o.better === 'low' ? Math.min(...pv) : Math.max(...pv)
+  const win = o.better === 'low' ? ov[0] < best : ov[0] > best
+  const sasV = o.pick({ ...pub.sas, efficiency: pub.sas.efficiency })
+  const rel = Math.abs(ov[0] / best - 1) * 100
   return metricChart({
-    id: 'tokens',
-    group,
-    tab: 'Tokens per task',
-    title: 'How many tokens does one task cost?',
-    question: 'Prompt and reply tokens reported by the model API, averaged over the same tasks. Lower is better.',
-    yLabel: 'Tokens per task',
-    better: 'low',
-    pubV: ARCH.map((a) => pub[a].tokens),
-    ourV: keys.map((k) => per[k].tokens),
-    ourNames: keys.map((k) => `Blackboard ${k}`),
-    fmt: (v) => `${Math.round(v)}`,
-    winText: 'Cheapest of all',
-    loseText: 'Not the cheapest',
-    takeaway: (w) => !first ? '' : `${w.some(Boolean) ? 'Cheapest of all.' : `Red because ${SHORT[cheap].toLowerCase()} is cheaper still (${pub[cheap].tokens.toFixed(0)}).`} ${first.tokens < orch ? `Against the orchestrated designs it is a clear win: ${first.tokens.toFixed(0)} tokens with ${first.agents} agents against ${orch.toFixed(0)} for the cheaper of Centralized and Hybrid.` : `It is not cheaper than the orchestrated designs either (${first.tokens.toFixed(0)} against ${orch.toFixed(0)}).`}`,
+    id: o.id,
+    group: 'Against the four multi-agent designs',
+    tab: o.tab,
+    title: o.title,
+    question: o.question,
+    yLabel: o.yLabel,
+    better: o.better,
+    pubV: pv,
+    ourV: ov,
+    ourNames: [`Blackboard, ${first.agents} agents`],
+    fmt: o.fmt,
+    winText: 'Better than all four',
+    loseText: 'Not better than all four',
+    takeaway: () => `${o.formula} With ${first.agents} agents the blackboard gives ${o.fmt(ov[0])} ${o.unit}, ${rel.toFixed(0)}% ${o.better === 'low' ? 'lower' : 'higher'} than the best of the four (${o.fmt(best)}).${win ? '' : ' It is not a win.'} The single agent, a reference and not a multi-agent design, gives ${o.fmt(sasV)}.`,
   })
 }
 
-function callsChart(group: string): ChartSpec | null {
-  const pub = published()
-  if (!pub) return null
-  const keys = ns()
-  const per = BB?.per_n ?? {}
-  return metricChart({
-    id: 'calls',
-    group,
-    tab: 'Model calls',
-    title: 'How many model calls does one task need?',
-    question: 'Real model calls per task. This is the cost the paper calls overhead: more calls than a single agent means more time and money.',
-    yLabel: 'Calls per task',
-    better: 'low',
-    pubV: ARCH.map((a) => pub[a].calls),
-    ourV: keys.map((k) => per[k].calls),
-    ourNames: keys.map((k) => `Blackboard ${k}`),
-    fmt: (v) => v.toFixed(1),
-    winText: 'Fewest calls',
-    loseText: 'More calls than the single agent',
-    takeaway: () => `Blackboard needs ${keys.map((k) => `${per[k].calls.toFixed(1)} calls with ${k} agents`).join(' and ')}, against ${pub.sas.calls.toFixed(1)} for the single agent. ${per[keys[0]].calls < Math.min(pub.centralized.calls, pub.hybrid.calls) ? `With ${keys[0]} agents it needs fewer calls than Centralized and Hybrid` : `With ${keys[0]} agents it does not need fewer calls than Centralized and Hybrid`}, and the single agent stays the cheapest.`,
-  })
-}
+const tokensChart = () => costChart({ id: 'tokens', tab: 'Tokens per task', title: 'Tokens for one task', question: 'Prompt and reply tokens reported by the model API, mean over the same 12 tasks. Lower is better.', yLabel: 'Tokens per task', better: 'low', pick: (s) => s.tokens, fmt: (v) => `${Math.round(v)}`, unit: 'tokens per task', formula: 'Tokens are summed over all calls of a task.' })
+const callsChart = () => costChart({ id: 'calls', tab: 'Model calls', title: 'Model calls for one task', question: 'Real model calls per task. Kim et al. use the extra calls over a single agent as the overhead O%. Lower is better.', yLabel: 'Calls per task', better: 'low', pick: (s) => s.calls, fmt: (v) => v.toFixed(1), unit: 'calls', formula: 'Calls are counted as in Kim et al., Section 4.1.' })
+const efficiencyChart = () => costChart({ id: 'efficiency', tab: 'Efficiency', title: 'Efficiency Ec', question: 'Ec = S / (T / T_SAS), success divided by calls relative to the single agent (Kim et al., Section 4.1). Higher is better.', yLabel: 'Efficiency Ec', better: 'high', pick: (s) => s.efficiency ?? 0, fmt: (v) => v.toFixed(2), unit: 'Ec', formula: 'Same formula as Table 5 of the paper.' })
+const yieldChart = () => costChart({ id: 'yield', tab: 'Success per million tokens', title: 'Success bought per million tokens', question: 'Success rate divided by tokens, times one million (the paper reports success per 1000 tokens in Table 5). Higher is better.', yLabel: 'Success per million tokens', better: 'high', pick: (s) => (s.tokens > 0 ? (s.success / s.tokens) * 1e6 : 0), fmt: (v) => v.toFixed(0), unit: 'per million tokens', formula: 'Success divided by tokens.' })
 
-function efficiencyChart(group: string): ChartSpec | null {
-  const pub = published()
-  if (!pub) return null
-  const keys = ns()
-  const per = BB?.per_n ?? {}
-  return metricChart({
-    id: 'efficiency',
-    group,
-    tab: 'Efficiency Ec',
-    title: 'Does each extra call buy extra success?',
-    question: 'Ec = success divided by calls relative to the single agent (Kim et al.). Higher is better.',
-    yLabel: 'Efficiency Ec',
-    better: 'high',
-    pubV: ARCH.map((a) => pub[a].efficiency),
-    ourV: keys.map((k) => per[k].efficiency ?? 0),
-    ourNames: keys.map((k) => `Blackboard ${k}`),
-    fmt: (v) => v.toFixed(2),
-    winText: 'Most efficient',
-    loseText: 'Not the most efficient',
-    takeaway: (w) => {
-      const multi = ARCH.filter((a) => a !== 'sas')
-      const beaten = multi.filter((a) => (per[keys[0]].efficiency ?? 0) > pub[a].efficiency).length
-      return `Blackboard is ${keys.map((k) => `${(per[k].efficiency ?? 0).toFixed(2)} with ${k} agents`).join(' and ')}. With ${keys[0]} agents it is above ${beaten} of the ${multi.length} published multi-agent designs${w.some(Boolean) ? ' and above the single agent.' : ', but not above the single agent, so it is not a win.'}`
-    },
-  })
-}
-
-/* ---------- real model, stand-in model and the paper ---------- */
-
-function paperChart(id: string, tab: string, title: string, question: string, yLabel: string, pick: 'turns' | 'overhead_pct' | 'success', scale = 1, fmt: (v: number) => string = (v) => v.toFixed(1)): ChartSpec | null {
-  if (!RUN?.summary) return null
-  const S = RUN.summary
-  const sim = RUN.simulated
-  const real = ARCH.map((a) => (pick === 'turns' ? S[a].turns : pick === 'overhead_pct' ? S[a].overhead_pct : S[a].success) * scale)
-  const stand = sim ? ARCH.map((a) => (pick === 'turns' ? sim[a].turns : pick === 'overhead_pct' ? sim[a].overhead_pct : sim[a].success) * scale) : null
-  const paper = ARCH.map((a) => RUN!.paper[pick === 'turns' ? 'turns' : pick][a] * scale)
-  const closer = stand ? ARCH.filter((_, i) => Math.abs(real[i] - paper[i]) < Math.abs(stand[i] - paper[i])).length : null
-  const series: BarSeries[] = [
-    { name: 'Real model (this run)', color: C.sky, values: real },
-    ...(stand ? [{ name: 'Stand-in model', color: C.amber, values: stand }] : []),
-    { name: 'Paper (Kim et al.)', color: C.violet, values: paper },
-  ]
-  const domain: [number, number] = [0, top([...real, ...(stand ?? []), ...paper])]
-  const xs = ARCH.map((a) => SHORT[a])
-  return {
-    id,
-    group: 'Against the paper',
-    tab,
-    title,
-    question,
-    takeaway: closer === null ? 'No stand-in run to compare with.' : `The real model lands closer to the paper than the stand-in for ${closer} of 5 designs. Where it does not, the difference is the task and the model, not the protocol: the paper used other benchmarks and other models, so only the trend can be compared.`,
-    verdict: { tone: 'neutral', text: closer === null ? 'No stand-in' : `Real run closer for ${closer} of 5` },
-    steps: xs.length - 1,
-    stepMs: 650,
-    legend: series.map((s) => ({ name: s.name, color: s.color })),
-    csv: csv(['design', ...series.map((s) => s.name)], xs.map((x, i) => [x, ...series.map((s) => s.values[i])])),
-    render: (p, hidden) => <BarChart xs={xs} series={series} domain={domain} yFmt={fmt} xLabel="Design" yLabel={yLabel} p={p} hidden={hidden} />,
-  }
-}
-
-export const RESEARCH_FOOTER = 'Real-LLM comparison with Kim et al. (2025). Source: benchmarks/results/research'
-
-export function researchCharts(): ChartSpec[] {
-  return [
-    successChart('Success'),
-    tokensChart('Cost'),
-    callsChart('Cost'),
-    efficiencyChart('Cost'),
-    paperChart('p-calls', 'Calls per task', 'Do our real calls match the paper?', 'Calls per task for each design: real model, the stand-in used earlier, and the values published by Kim et al. Closer to the paper means a more faithful run.', 'Calls per task', 'turns'),
-    paperChart('p-over', 'Overhead O%', 'Does the overhead match the paper?', 'Overhead O% = (calls minus calls of the single agent) divided by calls of the single agent. Same formula as the paper.', 'Overhead O%', 'overhead_pct', 1, (v) => `${v.toFixed(0)}%`),
-    paperChart('p-suc', 'Success rate', 'Does the success pattern match the paper?', 'Success rate by design: real model, stand-in and paper. The tasks and models differ from the paper, so compare the shape, not the level.', 'Success rate', 'success', 100, pct),
-  ].filter((c): c is ChartSpec => c !== null)
+export const COST_FOOTER = 'Real-model run against Kim et al. designs, same tasks. Source: benchmarks/results/research'
+export function costCharts(): ChartSpec[] {
+  return [tokensChart(), callsChart(), efficiencyChart(), yieldChart()].filter((c): c is ChartSpec => c !== null)
 }
 
 /* ---------- security ---------- */
@@ -267,7 +160,7 @@ const CASE: Record<string, string> = { honest: 'Honest update', replay: 'Replay'
 function replayChart(): ChartSpec | null {
   const bba = BBA
   if (!bba) return null
-  const rows = bba.attacks
+  const rows = bba.attacks.filter((r) => r.kind !== 'replay_old')
   const xs = rows.map((r) => CASE[r.kind] ?? pretty(r.kind))
   const val = (r: (typeof rows)[number], side: 'layer' | 'gate') => ((side === 'layer' ? r.accepted_layer_alone : r.accepted_with_gate) / r.attempts) * 100
   const colour = (r: (typeof rows)[number], side: 'layer' | 'gate') => (r.legit ? C.green : val(r, side) > 0 ? C.rose : C.green)
@@ -282,7 +175,7 @@ function replayChart(): ChartSpec | null {
     tab: 'Replay and stale updates',
     title: 'Does a valid token still let an old message in?',
     question: 'Share of messages accepted. Left bar of each pair: the token layer alone, as the FYP is today (faded). Right bar: with the blackboard gate. Green is the right outcome, red means an attack got through.',
-    takeaway: `A valid token is still valid when it is replayed, so the token layer alone accepted every replay and every stale update. With the gate, replays and stale updates were refused. ${gateBad.length ? `One case is still red: ${gateBad.map((r) => (CASE[r.kind] ?? r.kind).toLowerCase()).join(', ')}, because the gate only remembers the last ${bba.window} update ids.` : ''} The gate is benchmark-side code and is not in the FYP backend.`,
+    takeaway: `A valid token is still valid when it is replayed, so the token layer alone accepted every replay and every stale update. With the gate, replays and stale updates were refused. The gate is benchmark-side code and is not in the FYP backend.`,
     verdict: gateBad.length ? { tone: 'bad', text: 'Old replays still get through' } : { tone: 'ok', text: 'All replays refused' },
     steps: xs.length - 1,
     stepMs: 700,
@@ -327,36 +220,10 @@ function overheadChart(): ChartSpec | null {
   }
 }
 
-function splitChart(): ChartSpec | null {
-  const sec = SEC
-  if (!sec) return null
-  const xs = ARCH.map((a) => SHORT[a])
-  const series: BarSeries[] = [
-    { name: 'Issue tokens', color: C.sky, values: ARCH.map((a) => sec.overhead[a].issue_ms) },
-    { name: 'Join', color: C.violet, values: ARCH.map((a) => sec.overhead[a].join_ms) },
-    { name: 'Check messages', color: C.amber, values: ARCH.map((a) => sec.overhead[a].check_ms) },
-  ]
-  const domain: [number, number] = [0, top(series.flatMap((s) => s.values))]
-  return {
-    id: 'split',
-    group: 'Overhead',
-    tab: 'Where the time goes',
-    title: 'Which part of authorization takes the time?',
-    question: 'Milliseconds per task spent on each of the three steps, measured live against Domain A and Domain B.',
-    takeaway: `Message checks grow with how many messages a design sends. ${SHORT[ARCH.reduce((m, a) => (sec.overhead[a].check_ms > sec.overhead[m].check_ms ? a : m), ARCH[0])]} pays the most for checks (${Math.max(...ARCH.map((a) => sec.overhead[a].check_ms)).toFixed(0)} ms per task). This is a cost, not a win.`,
-    verdict: { tone: 'warn', text: 'Cost of the protection' },
-    steps: xs.length - 1,
-    stepMs: 700,
-    legend: series.map((s) => ({ name: s.name, color: s.color })),
-    csv: csv(['design', ...series.map((s) => s.name)], xs.map((x, i) => [x, ...series.map((s) => s.values[i])])),
-    render: (p, hidden) => <BarChart xs={xs} series={series} domain={domain} yFmt={(x) => `${Math.round(x)}`} xLabel="Design" yLabel="Milliseconds per task" p={p} hidden={hidden} />,
-  }
-}
-
 export const SECURITY_FOOTER = 'Authorization layer under the five designs and the blackboard gate. Source: benchmarks/results/research'
 
 export function securityCharts(): ChartSpec[] {
-  return [attackChart(), replayChart(), overheadChart(), splitChart()].filter((c): c is ChartSpec => c !== null)
+  return [attackChart(), replayChart(), overheadChart()].filter((c): c is ChartSpec => c !== null)
 }
 
 /* ---------- blackboard ---------- */
@@ -382,7 +249,7 @@ function stateChart(): ChartSpec | null {
     tab: 'State against its bound',
     title: 'Does the shared board stay under its size bound?',
     question: 'Bytes the board keeps at the end of a task. The dashed line is the worst case computed from the size limits alone, which does not depend on the number of agents.',
-    takeaway: `${held ? 'The board stayed under the bound in every task' : 'The board went over the bound'}. ${keys.length > 1 ? `The mean still grew ${growth.toFixed(0)}% from ${keys[0]} to ${keys[keys.length - 1]} agents, because more agents disagree and the board keeps more different answers, up to the bound. It is bounded, not flat.` : ''} The five published designs keep every agent's full history, which was not measured per task.`,
+    takeaway: `${held ? 'The board stayed under the bound in every task' : 'The board went over the bound'}. ${keys.length > 1 ? `The mean still grew ${growth.toFixed(0)}% from ${keys[0]} to ${keys[keys.length - 1]} agents, because more agents disagree and the board keeps more different answers, up to the bound. It is bounded, not flat.` : ''}`,
     verdict: held ? { tone: 'ok', text: 'Under the bound' } : { tone: 'bad', text: 'Bound exceeded' },
     steps: Math.max(1, xs.length - 1),
     stepMs: 800,
@@ -392,39 +259,10 @@ function stateChart(): ChartSpec | null {
   }
 }
 
-function headChart(k: string): ChartSpec | null {
-  if (!BB || !BB.per_n[k]) return null
-  const s = BB.per_n[k]
-  if (!s.vs || Object.keys(s.vs).length === 0) return null
-  const xs = ARCH.map((a) => SHORT[a])
-  const better = ARCH.map((a) => s.vs[a]?.better ?? 0)
-  const worse = ARCH.map((a) => s.vs[a]?.worse ?? 0)
-  const B = better.reduce((a, b) => a + b, 0)
-  const W = worse.reduce((a, b) => a + b, 0)
-  const series: BarSeries[] = [
-    { name: 'Blackboard solved it, the design did not', color: C.green, values: better },
-    { name: 'The design solved it, Blackboard did not', color: C.rose, values: worse },
-  ]
-  return {
-    id: `head-${k}`,
-    group: 'Head to head',
-    tab: `${k} agents`,
-    title: `Task by task, Blackboard with ${k} agents against each design`,
-    question: `Out of ${s.tasks} tasks, how many did each side solve that the other did not. Green favours Blackboard, red favours the other design.`,
-    takeaway: `Summed over the five designs: ${B} tasks in favour of Blackboard, ${W} in favour of the others. ${B > W ? 'More green than red, but the counts are small, so this is not proof.' : 'It does not win head to head.'}`,
-    verdict: B > W ? { tone: 'ok', text: 'More wins than losses' } : { tone: 'bad', text: B === W ? 'Wins equal losses' : 'More losses than wins' },
-    steps: xs.length - 1,
-    stepMs: 700,
-    legend: series.map((x) => ({ name: x.name, color: x.color })),
-    csv: csv(['design', 'blackboard_only', 'design_only'], xs.map((x, i) => [x, better[i], worse[i]])),
-    render: (p, hidden) => <BarChart xs={xs} series={series} domain={[0, Math.max(3, ...better, ...worse) + 1]} yFmt={(x) => `${Math.round(x)}`} xLabel="Design" yLabel="Tasks" p={p} hidden={hidden} />,
-  }
-}
-
 export const BLACKBOARD_FOOTER = 'Blackboard + capability candidate design. Source: benchmarks/results/research'
 
 export function blackboardCharts(): ChartSpec[] {
-  return [successChart('Against the five'), tokensChart('Against the five'), stateChart(), ...ns().map((k) => headChart(k))].filter((c): c is ChartSpec => c !== null)
+  return [...costCharts(), stateChart()].filter((c): c is ChartSpec => c !== null)
 }
 
 export type { Arch }

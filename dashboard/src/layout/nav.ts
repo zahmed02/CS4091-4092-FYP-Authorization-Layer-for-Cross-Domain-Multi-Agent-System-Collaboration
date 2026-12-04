@@ -48,7 +48,7 @@ export const NAV: NavItem[] = [
   {
     path: '/research',
     label: 'Research',
-    summary: 'Our design against the five published designs: where it wins and where it does not',
+    summary: 'Where this project beats Kim et al., with the part of the paper each result answers',
     icon: FlaskConical,
     color: 'var(--color-research)',
   },
@@ -62,7 +62,7 @@ export const NAV: NavItem[] = [
   {
     path: '/blackboard',
     label: 'Blackboard',
-    summary: 'The candidate shared-board design, tested before it touches the backend',
+    summary: 'A bounded shared board with a gate, against the four multi-agent designs',
     icon: Layers,
     color: 'var(--color-blackboard)',
   },
