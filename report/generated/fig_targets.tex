@@ -8,7 +8,7 @@
 \begin{axis}[at={(b.east)},xshift=1.3cm,anchor=west,name=c,width=0.25\textwidth,height=4.1cm,xlabel={joins per second},ylabel={join P95 (ms)},title={\footnotesize arrival rate sweep},ymode=log,tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25}]
 \addplot[mark=*,violetc] coordinates {(10,21.13)(25,26.02)(50,43.31)(100,69.75)(200,158.59)};
 \addplot[dashed,redc,domain=10:200] {100};\end{axis}
-\begin{axis}[at={(c.east)},xshift=1.3cm,anchor=west,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={throughput drop (\%)},title={\footnotesize Eq.~\eqref{eq:thr}},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},legend style={font=\tiny,at={(0.03,0.97)},anchor=north west},cycle list={{orangec,mark=*},{yellowc,mark=square*},{violetc,mark=triangle*},{greenc,mark=diamond*}}]
+\begin{axis}[at={(c.east)},xshift=1.3cm,anchor=west,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={throughput drop (\%)},title={\footnotesize Eq.~\eqref{eq:thr}},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},legend style={font=\tiny,at={(0.5,-0.42)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=4pt}},cycle list={{orangec,mark=*},{yellowc,mark=square*},{violetc,mark=triangle*},{greenc,mark=diamond*}}]
 \addplot coordinates {(100,0.00)(250,29.11)(500,58.96)}; \addlegendentry{1 worker}
 \addplot coordinates {(100,0.00)(250,33.87)(500,25.64)}; \addlegendentry{audit off}
 \addplot coordinates {(100,0.00)(250,18.83)(500,40.83)}; \addlegendentry{4 workers}

@@ -1,5 +1,5 @@
 \begin{tikzpicture}
-\begin{axis}[name=a,ybar,bar width=8pt,width=0.45\textwidth,height=4.2cm,symbolic x coords={forged,out of scope,wrong audience,revoked,malformed},xtick=data,x tick label style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},ylabel={attacks accepted (\%)},ymin=0,ymax=115,enlarge x limits=0.15,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2}]
+\begin{axis}[name=a,ybar,bar width=8pt,width=0.45\textwidth,height=4.2cm,symbolic x coords={forged,out of scope,wrong audience,revoked,malformed},xtick=data,x tick label style={font=\scriptsize,rotate=30,anchor=east},tick label style={font=\scriptsize},label style={font=\scriptsize},grid=major,grid style={gray!25},ylabel={attacks accepted (\%)},ymin=0,ymax=115,enlarge x limits=0.15,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2}]
 \addplot[fill=redc!70,draw=redc] coordinates {(forged,100)(out of scope,100)(wrong audience,100)(revoked,100)(malformed,100)};
 \addplot[fill=greenc!70,draw=greenc] coordinates {(forged,0.0)(out of scope,0.0)(wrong audience,0.0)(revoked,0.0)(malformed,0.0)};
 \legend{Published designs (by design),This project}\end{axis}

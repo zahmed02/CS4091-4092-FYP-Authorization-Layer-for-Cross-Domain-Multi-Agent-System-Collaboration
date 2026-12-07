@@ -313,7 +313,7 @@ fig.append(r"\addplot[dashed,redc,domain=10:500] {100};\end{axis}")
 fig.append(r"\begin{axis}[at={(b.east)},xshift=1.3cm,anchor=west,name=c,width=0.25\textwidth,height=4.1cm,xlabel={joins per second},ylabel={join P95 (ms)},title={\footnotesize arrival rate sweep},ymode=log," + AX + "]")
 fig.append(r"\addplot[mark=*,violetc] coordinates {" + P.get("sweep", "") + "};")
 fig.append(r"\addplot[dashed,redc,domain=10:200] {100};\end{axis}")
-fig.append(r"\begin{axis}[at={(c.east)},xshift=1.3cm,anchor=west,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={throughput drop (\%)},title={\footnotesize Eq.~\eqref{eq:thr}}," + AX + ",legend style={font=\\tiny,at={(0.03,0.97)},anchor=north west},cycle list={{orangec,mark=*},{yellowc,mark=square*},{violetc,mark=triangle*},{greenc,mark=diamond*}}]")
+fig.append(r"\begin{axis}[at={(c.east)},xshift=1.3cm,anchor=west,width=0.25\textwidth,height=4.1cm,xlabel={agents},ylabel={throughput drop (\%)},title={\footnotesize Eq.~\eqref{eq:thr}}," + AX + ",legend style={font=\\tiny,at={(0.5,-0.42)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=4pt}},cycle list={{orangec,mark=*},{yellowc,mark=square*},{violetc,mark=triangle*},{greenc,mark=diamond*}}]")
 fig.append(P.get("thr", ""))
 fig.append(r"\addplot[dashed,redc,domain=100:500] {20};\end{axis}")
 fig.append(r"\end{tikzpicture}")
@@ -327,7 +327,7 @@ write("fig_kim.tex", "\n".join([r"\begin{tikzpicture}", bar("a", "tokens per tas
 
 oa_names = ",".join(SHORT[a] for a in ARCH)
 sec_fig = [r"\begin{tikzpicture}",
- r"\begin{axis}[name=a,ybar,bar width=8pt,width=0.45\textwidth,height=4.2cm,symbolic x coords={" + P.get("attacks", "") + r"},xtick=data,x tick label style={font=\scriptsize}," + AX + r",ylabel={attacks accepted (\%)},ymin=0,ymax=115,enlarge x limits=0.15,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2}]",
+ r"\begin{axis}[name=a,ybar,bar width=8pt,width=0.45\textwidth,height=4.2cm,symbolic x coords={" + P.get("attacks", "") + r"},xtick=data,x tick label style={font=\scriptsize,rotate=30,anchor=east}," + AX + r",ylabel={attacks accepted (\%)},ymin=0,ymax=115,enlarge x limits=0.15,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2}]",
  r"\addplot[fill=redc!70,draw=redc] coordinates {" + P.get("asr_pub", "") + "};",
  r"\addplot[fill=greenc!70,draw=greenc] coordinates {" + P.get("asr_ours", "") + "};",
  r"\legend{Published designs (by design),This project}\end{axis}",

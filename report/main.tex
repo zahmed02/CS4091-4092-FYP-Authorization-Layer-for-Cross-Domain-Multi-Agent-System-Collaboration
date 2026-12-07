@@ -45,11 +45,11 @@
 
 \twocolumn[
 \begin{center}
-{\LARGE\bfseries Authorization Layer for Cross-Domain Multi-Agent Collaboration:\\ Measured Results and Comparison with Kim et al.\par}
+{\LARGE\bfseries A Capability-Token Authorization Layer for Cross-Domain Multi-Agent-System Orchestration\par}
 \vspace{10pt}
-{\large Arsh Omar Mufti (K230648)\quad Zubair Ahmed (K230907)\quad Huzaifa bin Kashif (K230645)\par}
+{\large Zubair Ahmed (K230907)\quad Arsh Omar Mufti (K230648)\quad Huzaifa bin Kashif (K230645)\par}
 \vspace{3pt}
-{\normalsize FYP, Supervisor: Ms.\ Sobia Iftikhar, FAST-NUCES, Karachi\par}
+{\normalsize FYP Advisor: Dr.\ Sobia Iftikhar, FAST-NUCES, Karachi\par}
 \end{center}
 \vspace{6pt}
 ]
@@ -137,9 +137,9 @@ Fig.~\ref{fig:harness} shows the benchmark path. The same tasks go to the five d
 \node[bd=yellowc,below=of m] (l) {\textbf{Call log}\\replayed};
 \node[bx=orangec,below=of d] (ds) {\textbf{Domains A and B}\\measured live};
 \node[bx=greenc,right=22mm of m] (rf) {\textbf{Result files}\\CSV and JSON};
-\node[bx=grayc,below=of rf] (db) {\textbf{Dashboard, report}\\read the files};
+\node[bx=grayc,right=10mm of rf] (db) {\textbf{Dashboard, report}\\read the files};
 \draw[ar] (t) -- (d); \draw[ar] (d) -- (m); \draw[ar] (m) -- (l); \draw[ar] (d) -- (ds);
-\draw[ar] (l) -| (rf); \draw[ar] (ds) -- ++(0,-6mm) -| (rf);
+\draw[ar] (l.east) -| ([xshift=-4mm]rf.south); \draw[ar] (ds.south) -- ++(0,-6mm) -| ([xshift=4mm]rf.south);
 \draw[ar] (rf) -- (db);
 \end{tikzpicture}
 \caption{Benchmark path. Nothing in the tables or graphs is typed in by hand.}\label{fig:harness}
